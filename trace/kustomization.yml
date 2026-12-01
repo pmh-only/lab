@@ -19,4 +19,4 @@ images:
     digest: sha256:a88ee02994851632ad41f520c25b670bebe096659f58c1ae7f0beb9990651529
   - name: ghcr.io/rybbit-io/rybbit-client
     newTag: latest
-    digest: sha256:39947e9e4da4248de27f78e2fa691eb86654945dff7b74c1d732b78f13273fb3
+    digest: sha256:24e8b0d6f8008f6f58c1ee34845a87ec2d3e3ce2578ea18a076f7396fef5f7f3
