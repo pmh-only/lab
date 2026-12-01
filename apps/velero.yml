@@ -265,6 +265,8 @@ spec:
                 key: OAUTH_CLIENT_SECRET
           - name: OAUTH_REDIRECT_URI
             value: https://velero.pmh.codes/login
+        rbac:
+          clusterAdministrator: false
     repoURL: https://helm.otwld.com
     targetRevision: x
   syncPolicy:

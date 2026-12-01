@@ -17,7 +17,6 @@ rules:
       - services
       - serviceaccounts
       - configmaps
-      - secrets
       - persistentvolumeclaims
       - persistentvolumes
     verbs: ["get", "list"]
