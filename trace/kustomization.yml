@@ -16,7 +16,7 @@ configMapGenerator:
 images:
   - name: ghcr.io/pmh-only/lab-trace
     newTag: latest
-    digest: sha256:a88ee02994851632ad41f520c25b670bebe096659f58c1ae7f0beb9990651529
+    digest: sha256:1eefbd62ee9973b603fda42ca68db5a8b3a5666321552f0dbe3a415ec453d933
   - name: ghcr.io/rybbit-io/rybbit-client
     newTag: latest
     digest: sha256:24e8b0d6f8008f6f58c1ee34845a87ec2d3e3ce2578ea18a076f7396fef5f7f3
