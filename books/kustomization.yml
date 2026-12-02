@@ -10,10 +10,10 @@ resources:
 images:
   - name: ghcr.io/documentlane/doclane-frontend
     newTag: latest
-    digest: sha256:1ac80c188b56ef7dfc76562b58af264de7a8972c9b1f3110159e0cc4b1f9d365
+    digest: sha256:edab0f879c98a477c71a5a4e9bc88622868918c0ecf096e9a2042eee0312a298
   - name: ghcr.io/documentlane/doclane-backend
     newTag: latest
-    digest: sha256:4cba53dab0811fd9bf727e8591dfc90462fc3168dd7f684192af2754f1f8bbca
+    digest: sha256:558df2816e4619b66a6c98df18e1876c6efd34ea592be9614cfa207fb5852c86
   - name: ghcr.io/documentlane/doclane-worker
     newTag: latest
     digest: sha256:a795950f8f7d3de1284b87135a567563c66ced7deedceb2a285b9e6f0827092b
