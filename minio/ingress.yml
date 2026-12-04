@@ -23,6 +23,33 @@ spec:
           port: 443
           weight: 1
 ---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyExtensionPolicy
+metadata:
+  name: minio-s3-browser-fallback
+spec:
+  mergeType: StrategicMerge
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: minio-s3-route
+  lua:
+    - type: Inline
+      inline: |
+        function envoy_on_response(response_handle)
+          local meta = response_handle:streamInfo():dynamicMetadata():get("lua")
+          if not meta or meta["bucket_browser_request"] ~= "true" then return end
+
+          local status = response_handle:headers():get(":status")
+          if status == "400" or status == "401" or status == "403" or status == "404" then
+            response_handle:headers():replace(":status", "302")
+            response_handle:headers():replace("location", "https://pmh.codes")
+            response_handle:headers():remove("content-type")
+            local body = response_handle:body(true)
+            if body then body:setBytes("") end
+          end
+        end
+---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -192,30 +219,26 @@ spec:
               return
             end
 
-            request_handle:streamInfo():dynamicMetadata():set("lua", "pmh_codes_request", "true")
             request_handle:headers():replace("host", target_host)
             request_handle:headers():replace(":path", target_path)
             return
           end
 
+          -- Only browser navigation from a public bucket hostname should
+          -- redirect. Signed S3 requests and direct s3.* hosts keep the
+          -- upstream status, even when a bucket is unavailable.
+          local method = request_handle:headers():get(":method") or ""
+          local accept = request_handle:headers():get("accept") or ""
+          local authorization = request_handle:headers():get("authorization")
+          if (method == "GET" or method == "HEAD")
+            and accept:find("text/html", 1, true)
+            and not authorization
+            and not path:lower():find("x-amz-algorithm=", 1, true) then
+            request_handle:streamInfo():dynamicMetadata():set("lua", "bucket_browser_request", "true")
+          end
+
           request_handle:headers():replace("host", target_host)
           request_handle:headers():replace(":path", target_path)
-        end
-
-        function envoy_on_response(response_handle)
-          local status = response_handle:headers():get(":status")
-
-          if status == "400" or status == "401" or status == "403" or status == "404" then
-            local meta = response_handle:streamInfo():dynamicMetadata():get("lua")
-            if meta and meta["pmh_codes_request"] == "true" then
-              return
-            end
-
-            response_handle:headers():replace(":status", "302")
-            response_handle:headers():add("location", "https://pmh.codes")
-            local body = response_handle:body(true)
-            if body then body:setBytes("") end
-          end
         end
 ---
 apiVersion: gateway.envoyproxy.io/v1alpha1
