@@ -238,6 +238,11 @@ data:
         sub_filter_last_modified on;
         sub_filter '<head>' '<head>$tracking_script';
 
+        location = /.well-known/security.txt {
+          default_type "text/plain; charset=utf-8";
+          return 200 "Contact: mailto:pmh_only@pmh.codes\nExpires: 2027-12-01T00:00:00Z\nPolicy: https://github.com/pmh-only/lab/security/policy\n";
+        }
+
         location = /robots.txt {
             set $envoy_gateway envoy-gateway-main.envoy-gateway-system.svc.cluster.local;
             proxy_pass http://$envoy_gateway:80/robots.txt;
@@ -443,7 +448,7 @@ spec:
   template:
     metadata:
       annotations:
-        pmh.codes/config-revision: "2026-10-26-vault-gzip"
+        pmh.codes/config-revision: "2026-12-04-security-txt"
       labels:
         app: gateway-nginx
     spec:
