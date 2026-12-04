@@ -28,6 +28,6 @@ images:
   - name: seafileltd/notification-server
     newTag: 13.0.31
   - name: memcached
-    newTag: 1.6.45-alpine
+    newTag: 1.6.46-alpine
   - name: elasticsearch
     newTag: 9.5.5
