@@ -2,6 +2,9 @@
 $ORIGIN pmh.codes.
 $TTL 300
 
+@                              IN CAA   0 issue "letsencrypt.org"
+@                              IN CAA   0 issuewild "letsencrypt.org"
+
 play                           IN A     168.107.9.91
 mc                             IN A     168.110.121.95
 mc                             IN A     138.2.112.39

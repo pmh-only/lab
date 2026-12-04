@@ -10,6 +10,7 @@ FIELDS = {
     "A": ("ipAddress",), "AAAA": ("ipAddress",), "CNAME": ("cname",),
     "MX": ("preference", "exchange"), "SRV": ("priority", "weight", "port", "target"),
     "TXT": ("characterStringsBase64",),
+    "CAA": ("flags", "tag", "value"),
     "HTTPS": ("svcPriority", "svcTargetName", "svcParams"),
 }
 DOMAIN_FIELDS = {"cname", "exchange", "target", "svcTargetName"}
@@ -37,6 +38,16 @@ def canonical(record_type, data):
             if any(len(part) > 255 for part in parts):
                 raise RuntimeError("TXT character string exceeds its wire-format limit")
             value = [base64.b64encode(part).decode() for part in parts]
+        elif field == "flags":
+            if type(value) is not int or not 0 <= value <= 255:
+                raise RuntimeError("CAA flags are outside the wire-format range")
+        elif field == "tag":
+            if not isinstance(value, str) or not value.isascii() or not value.isalnum() or len(value) > 15:
+                raise RuntimeError("Invalid CAA property tag")
+            value = value.lower()
+        elif field == "value":
+            if not isinstance(value, str) or not value.isascii():
+                raise RuntimeError("CAA property value must be ASCII text")
         elif field == "svcParams":
             if not isinstance(value, dict) or set(value) not in ({"alpn", "ech"}, {"alpn", "ech", "ipv4hint"}) or value["alpn"] != "h2,h3":
                 raise RuntimeError("Unreviewed HTTPS service parameters")

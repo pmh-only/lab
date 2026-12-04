@@ -44,6 +44,11 @@ def read_records(path, origin):
                     }
                 elif kind == "TXT":
                     data = {"characterStringsBase64": [base64.b64encode(part).decode() for part in rdata.strings]}
+                elif kind == "CAA":
+                    data = {
+                        "flags": rdata.flags, "tag": rdata.tag.decode("ascii"),
+                        "value": rdata.value.decode("ascii"),
+                    }
                 else:
                     raise RuntimeError(f"Unmanaged record type {kind} in {Path(path).name}")
                 records.append({"name": owner, "type": kind, "ttl": rrset.ttl,
