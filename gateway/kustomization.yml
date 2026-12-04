@@ -6,6 +6,7 @@ resources:
   - ./clusterissuer.yml
   - ./nginx.yml
   - ./envoy.yml
+  - ./waf.yml
   - ./backend-policy.yml
   - ./service-alias.yml
 images:

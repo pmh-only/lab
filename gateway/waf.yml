@@ -1,0 +1,35 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyExtensionPolicy
+metadata:
+  name: gateway-waf
+  namespace: gateway
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: main
+  wasm:
+    - name: coraza
+      rootID: ""
+      failOpen: false
+      code:
+        type: Image
+        image:
+          # Coraza Proxy Wasm 0.6.0 (includes OWASP CRS).
+          url: ghcr.io/corazawaf/coraza-proxy-wasm@sha256:65d6009b9da2e8965e592a08b74a86725435fc01aa39c756dce0bd5ea64b3f4e
+      config:
+        default_directives: gateway
+        directives_map:
+          gateway:
+            - Include @recommended-conf
+            - SecRuleEngine On
+            # Inspect URLs and headers without buffering uploads or downloads.
+            - SecRequestBodyAccess Off
+            - SecResponseBodyAccess Off
+            - Include @crs-setup-conf
+            - >-
+              SecAction "id:900200,phase:1,pass,t:none,nolog,
+              setvar:'tx.allowed_methods=GET HEAD POST OPTIONS PUT PATCH DELETE'"
+            - Include @owasp_crs/*.conf
+            # Let upstreams validate media types for uploads and API requests.
+            - SecRuleRemoveById 920420

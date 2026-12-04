@@ -27,6 +27,7 @@ kind: EnvoyExtensionPolicy
 metadata:
   name: minio-custom-c-lua
 spec:
+  mergeType: StrategicMerge
   targetRefs:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute

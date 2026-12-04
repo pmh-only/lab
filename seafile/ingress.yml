@@ -69,6 +69,7 @@ kind: EnvoyExtensionPolicy
 metadata:
   name: seafile-login-redirect
 spec:
+  mergeType: StrategicMerge
   targetRefs:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute

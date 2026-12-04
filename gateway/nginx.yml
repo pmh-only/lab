@@ -93,7 +93,13 @@ data:
         application/json application/javascript text/javascript
         application/manifest+json application/rss+xml image/svg+xml;
 
-      proxy_set_header Host $host;
+      # Named fallbacks change the upstream host without overriding this header set.
+      map $host $upstream_host {
+        default $host;
+      }
+
+      proxy_set_header Host $upstream_host;
+      proxy_set_header Forwarded "";
       proxy_set_header X-Real-IP $remote_addr;
       proxy_set_header X-Forwarded-For $remote_addr;
       proxy_set_header X-Forwarded-Proto $scheme;
@@ -283,30 +289,28 @@ data:
         location = /robots.txt {
             set $envoy_gateway envoy-gateway-main.envoy-gateway-system.svc.cluster.local;
             proxy_pass http://$envoy_gateway:80/robots.txt;
-            proxy_set_header Host $host;
             proxy_intercept_errors on;
             error_page 403 404 502 503 = @robots_fallback;
         }
 
         location @robots_fallback {
+            set $upstream_host pmh.codes;
             set $envoy_gateway envoy-gateway-main.envoy-gateway-system.svc.cluster.local;
             proxy_pass http://$envoy_gateway:80/robots.txt;
-            proxy_set_header Host pmh.codes;
         }
 
         location = /sitemap.xml {
           set $envoy_gateway envoy-gateway-main.envoy-gateway-system.svc.cluster.local;
 
           proxy_pass http://$envoy_gateway:80/sitemap.xml;
-          proxy_set_header Host $host;
           proxy_intercept_errors on;
           error_page 403 404 502 503 = @sitemap_fallback;
         }
 
         location @sitemap_fallback {
+          set $upstream_host pmh.codes;
           set $envoy_gateway envoy-gateway-main.envoy-gateway-system.svc.cluster.local;
           proxy_pass http://$envoy_gateway:80/sitemap.xml;
-          proxy_set_header Host pmh.codes;
         }
 
         location / {
@@ -485,7 +489,7 @@ spec:
   template:
     metadata:
       annotations:
-        pmh.codes/config-revision: "2026-12-04-browser-security"
+        pmh.codes/config-revision: "2026-12-04-waf-client-ip"
       labels:
         app: gateway-nginx
     spec:

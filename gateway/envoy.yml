@@ -4,6 +4,10 @@ metadata:
   name: gateway-proxy
   namespace: gateway
 spec:
+  # Inspect requests before route Lua can rewrite them or return a response.
+  filterOrder:
+    - name: envoy.filters.http.wasm
+      before: envoy.filters.http.lua
   provider:
     type: Kubernetes
     kubernetes:
@@ -52,6 +56,7 @@ spec:
       name: main
   clientIPDetection:
     xForwardedFor:
+      # The edge overwrites X-Forwarded-For with the socket peer's address.
       numTrustedHops: 1
 ---
 apiVersion: gateway.envoyproxy.io/v1alpha1
