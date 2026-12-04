@@ -1,63 +1,82 @@
 {
   "uid": "gateway-waf",
   "title": "Gateway WAF",
-  "description": "Coraza inspection and block counts for gateway/main. Blocks are counted by Coraza independently of application 403 responses.",
+  "description": "Coraza inspection and block activity for gateway/main. Counters include only traffic inspected by the WAF; the dashboard does not identify individual attack signatures, client IPs, or hostnames.",
   "tags": ["lab", "gateway", "security"],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "editable": false,
   "refresh": "30s",
-  "time": {"from": "now-6h", "to": "now"},
+  "time": {"from": "now-1h", "to": "now"},
   "templating": {"list": [
     {"name": "datasource", "label": "Data source", "type": "datasource", "query": "prometheus", "regex": "/^Thanos$/", "refresh": 1, "current": {"text": "Thanos", "value": "P5DCFC7561CCDE821"}}
   ]},
   "panels": [
     {
-      "id": 1, "title": "Inspected requests", "type": "stat", "gridPos": {"x": 0, "y": 0, "w": 6, "h": 5},
+      "id": 1, "title": "Inspected · selected period", "type": "stat", "gridPos": {"x": 0, "y": 0, "w": 6, "h": 4},
       "datasource": {"type": "prometheus", "uid": "${datasource}"},
       "targets": [{"refId": "A", "expr": "sum(increase(waf_filter_tx_total{job=\"gateway-waf\"}[$__range]))", "instant": true, "range": false}],
-      "fieldConfig": {"defaults": {"decimals": 0, "noValue": "No WAF data"}, "overrides": []},
-      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "graphMode": "none"}
-    },
-    {
-      "id": 2, "title": "Blocked requests", "type": "stat", "gridPos": {"x": 6, "y": 0, "w": 6, "h": 5},
-      "datasource": {"type": "prometheus", "uid": "${datasource}"},
-      "targets": [{"refId": "A", "expr": "sum(increase(waf_filter_tx_interruptions_total{job=\"gateway-waf\"}[$__range])) or (0 * sum(waf_filter_tx_total{job=\"gateway-waf\"}))", "instant": true, "range": false}],
-      "fieldConfig": {"defaults": {"decimals": 0, "noValue": "No WAF data"}, "overrides": []},
-      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "graphMode": "none"}
-    },
-    {
-      "id": 3, "title": "Metrics scrape health", "type": "stat", "gridPos": {"x": 12, "y": 0, "w": 6, "h": 5},
-      "datasource": {"type": "prometheus", "uid": "${datasource}"},
-      "targets": [{"refId": "A", "expr": "min(up{job=\"gateway-waf\"})", "instant": true, "range": false}],
-      "fieldConfig": {"defaults": {"noValue": "No targets", "mappings": [{"type": "value", "options": {"0": {"text": "DOWN", "color": "red"}, "1": {"text": "UP", "color": "green"}}}]}, "overrides": []},
+      "fieldConfig": {"defaults": {"decimals": 0, "noValue": "No WAF data", "color": {"mode": "fixed", "fixedColor": "blue"}}, "overrides": []},
       "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "value", "graphMode": "none"}
     },
     {
-      "id": 4, "title": "Coraza VM reload failures", "type": "stat", "gridPos": {"x": 18, "y": 0, "w": 6, "h": 5},
+      "id": 2, "title": "Blocked · selected period", "type": "stat", "gridPos": {"x": 6, "y": 0, "w": 6, "h": 4},
       "datasource": {"type": "prometheus", "uid": "${datasource}"},
-      "targets": [{"refId": "A", "expr": "sum(increase(envoy_wasm_coraza_vm_reload_failure{job=\"gateway-waf\"}[$__range]))", "instant": true, "range": false}],
-      "fieldConfig": {"defaults": {"decimals": 0, "noValue": "No VM data"}, "overrides": []},
-      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "graphMode": "none"}
+      "targets": [{"refId": "A", "expr": "sum(increase(waf_filter_tx_interruptions_total{job=\"gateway-waf\"}[$__range])) or (0 * sum(waf_filter_tx_total{job=\"gateway-waf\"}))", "instant": true, "range": false}],
+      "fieldConfig": {"defaults": {"decimals": 0, "noValue": "No WAF data", "color": {"mode": "fixed", "fixedColor": "orange"}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "value", "graphMode": "none"}
     },
     {
-      "id": 5, "title": "Inspected and blocked requests per minute", "type": "timeseries", "gridPos": {"x": 0, "y": 5, "w": 24, "h": 8},
+      "id": 3, "title": "Block rate · selected period", "type": "stat", "gridPos": {"x": 12, "y": 0, "w": 6, "h": 4},
+      "description": "Share of inspected requests blocked by Coraza. A high value can also reflect false positives; check Envoy logs before treating it as an attack.",
       "datasource": {"type": "prometheus", "uid": "${datasource}"},
-      "targets": [
-        {"refId": "A", "expr": "60 * sum(rate(waf_filter_tx_total{job=\"gateway-waf\"}[$__rate_interval]))", "legendFormat": "Inspected", "range": true},
-        {"refId": "B", "expr": "60 * sum(rate(waf_filter_tx_interruptions_total{job=\"gateway-waf\"}[$__rate_interval])) or (0 * sum(waf_filter_tx_total{job=\"gateway-waf\"}))", "legendFormat": "Blocked", "range": true}
-      ],
-      "fieldConfig": {"defaults": {"min": 0, "unit": "suffix: req/min"}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "100 * (sum(increase(waf_filter_tx_interruptions_total{job=\"gateway-waf\"}[$__range])) or (0 * sum(waf_filter_tx_total{job=\"gateway-waf\"}))) / clamp_min(sum(increase(waf_filter_tx_total{job=\"gateway-waf\"}[$__range])), 1)", "instant": true, "range": false}],
+      "fieldConfig": {"defaults": {"unit": "percent", "decimals": 2, "noValue": "No WAF data", "color": {"mode": "fixed", "fixedColor": "orange"}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "value", "graphMode": "none"}
+    },
+    {
+      "id": 4, "title": "Metrics scrape", "type": "stat", "gridPos": {"x": 18, "y": 0, "w": 6, "h": 4},
+      "description": "If this is down or missing, block counts and rates cannot be trusted.",
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "targets": [{"refId": "A", "expr": "min(up{job=\"gateway-waf\"})", "instant": true, "range": false}],
+      "fieldConfig": {"defaults": {"noValue": "No targets", "mappings": [{"type": "value", "options": {"0": {"text": "DOWN", "color": "red"}, "1": {"text": "UP", "color": "green"}}}], "color": {"mode": "thresholds"}, "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "value", "graphMode": "none"}
+    },
+    {
+      "id": 5, "title": "Blocked requests · per minute", "type": "timeseries", "gridPos": {"x": 0, "y": 4, "w": 16, "h": 8},
+      "description": "Independent scale so short bursts are visible even when inspection volume is high. Gaps mean no data, not zero blocks.",
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "targets": [{"refId": "A", "expr": "60 * sum(rate(waf_filter_tx_interruptions_total{job=\"gateway-waf\"}[$__rate_interval])) or (0 * sum(waf_filter_tx_total{job=\"gateway-waf\"}))", "legendFormat": "Blocked / min", "range": true}],
+      "fieldConfig": {"defaults": {"min": 0, "unit": "suffix: blocks/min", "color": {"mode": "fixed", "fixedColor": "orange"}, "custom": {"fillOpacity": 15, "lineWidth": 2, "spanNulls": false}}, "overrides": []},
+      "options": {"legend": {"displayMode": "hidden"}, "tooltip": {"mode": "single"}}
+    },
+    {
+      "id": 6, "title": "Inspected requests · per minute", "type": "timeseries", "gridPos": {"x": 16, "y": 4, "w": 8, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "targets": [{"refId": "A", "expr": "60 * sum(rate(waf_filter_tx_total{job=\"gateway-waf\"}[$__rate_interval]))", "legendFormat": "Inspected / min", "range": true}],
+      "fieldConfig": {"defaults": {"min": 0, "unit": "suffix: req/min", "color": {"mode": "fixed", "fixedColor": "blue"}, "custom": {"fillOpacity": 10, "lineWidth": 2, "spanNulls": false}}, "overrides": []},
+      "options": {"legend": {"displayMode": "hidden"}, "tooltip": {"mode": "single"}}
+    },
+    {
+      "id": 7, "title": "Block timing · by phase", "type": "timeseries", "gridPos": {"x": 0, "y": 12, "w": 16, "h": 7},
+      "description": "Shows when the request was blocked, not the attack category. Anomaly scoring usually reports the final enforcing rule (e.g. 949111), not the signatures that contributed.",
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "targets": [{"refId": "A", "expr": "60 * sum by (phase) (rate(waf_filter_tx_interruptions_total{job=\"gateway-waf\"}[$__rate_interval]))", "legendFormat": "{{phase}}", "range": true}],
+      "fieldConfig": {"defaults": {"min": 0, "unit": "suffix: blocks/min", "custom": {"fillOpacity": 5, "lineWidth": 2, "spanNulls": false}}, "overrides": []},
       "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}}
     },
     {
-      "id": 6, "title": "Blocks by enforcement rule and phase", "type": "bargauge", "gridPos": {"x": 0, "y": 13, "w": 24, "h": 8},
-      "description": "Rule IDs identify the rule that enforced the block. OWASP CRS may report an anomaly-score rule rather than the individual signature.",
+      "id": 8, "title": "Coraza VM reload failures", "type": "stat", "gridPos": {"x": 16, "y": 12, "w": 8, "h": 7},
+      "description": "Failures in the selected period. The WAF is configured to fail closed.",
       "datasource": {"type": "prometheus", "uid": "${datasource}"},
-      "targets": [{"refId": "A", "expr": "topk(10, sum by (rule_id, phase) (increase(waf_filter_tx_interruptions_total{job=\"gateway-waf\"}[$__range])) > 0)", "legendFormat": "{{rule_id}} · {{phase}}", "instant": true, "range": false}],
-      "fieldConfig": {"defaults": {"min": 0, "decimals": 0, "noValue": "No recorded blocks"}, "overrides": []},
-      "options": {"orientation": "horizontal", "reduceOptions": {"calcs": ["lastNotNull"]}}
+      "targets": [{"refId": "A", "expr": "sum(increase(envoy_wasm_coraza_vm_reload_failure{job=\"gateway-waf\"}[$__range]))", "instant": true, "range": false}],
+      "fieldConfig": {"defaults": {"decimals": 0, "noValue": "No VM data", "color": {"mode": "thresholds"}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 1}]}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "value", "graphMode": "none"}
+    },
+    {
+      "id": 9, "title": "Investigating a block", "type": "text", "gridPos": {"x": 0, "y": 19, "w": 24, "h": 4},
+      "options": {"mode": "markdown", "content": "Coraza metrics count blocks, but **do not contain matched attack signatures, source IPs, URLs or hostnames**. The enforcing rule is often the generic anomaly-score rule (`949111`). To find what triggered a block, inspect the Envoy logs (`-c envoy`) in `envoy-gateway-system` around the time of the spike. Look for `Coraza: Warning` and `Coraza: Access denied`; logs include the matched rule IDs and the client IP. A 403 from an application is not counted as a WAF block."}
     }
   ]
 }
