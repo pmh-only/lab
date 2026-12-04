@@ -224,13 +224,14 @@ spec:
             return
           end
 
-          -- Only browser navigation from a public bucket hostname should
-          -- redirect. Signed S3 requests and direct s3.* hosts keep the
-          -- upstream status, even when a bucket is unavailable.
+          -- Only browser navigation to the bucket's home page should
+          -- redirect. Other paths, signed S3 requests, and direct s3.*
+          -- hosts keep the upstream status.
           local method = request_handle:headers():get(":method") or ""
           local accept = request_handle:headers():get("accept") or ""
           local authorization = request_handle:headers():get("authorization")
-          if (method == "GET" or method == "HEAD")
+          if (clean_path == "/" or clean_path == "/index.html")
+            and (method == "GET" or method == "HEAD")
             and accept:find("text/html", 1, true)
             and not authorization
             and not path:lower():find("x-amz-algorithm=", 1, true) then
