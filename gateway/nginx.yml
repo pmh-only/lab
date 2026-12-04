@@ -98,8 +98,14 @@ data:
         default $host;
       }
 
+      map "$scheme:$http_accept" $waf_page {
+        default "";
+        "~*^https:.*\btext/html\b" 1;
+      }
+
       proxy_set_header Host $upstream_host;
       proxy_set_header Forwarded "";
+      proxy_set_header X-Gateway-Waf-Page $waf_page;
       proxy_set_header X-Real-IP $remote_addr;
       proxy_set_header X-Forwarded-For $remote_addr;
       proxy_set_header X-Forwarded-Proto $scheme;
@@ -281,6 +287,17 @@ data:
         sub_filter_last_modified on;
         sub_filter '<head>' '<head>$tracking_script';
 
+        proxy_intercept_errors on;
+        error_page 473 =403 /_gateway_waf_blocked.html;
+
+        location = /_gateway_waf_blocked.html {
+          internal;
+          root /etc/nginx/waf;
+          default_type text/html;
+          more_set_headers 'Cache-Control: no-store';
+          sub_filter '<head>' '<head>';
+        }
+
         location = /.well-known/security.txt {
           default_type "text/plain; charset=utf-8";
           return 200 "Contact: mailto:pmh_only@pmh.codes\nExpires: 2027-12-01T00:00:00Z\nPolicy: https://github.com/pmh-only/lab/security/policy\n";
@@ -289,7 +306,7 @@ data:
         location = /robots.txt {
             set $envoy_gateway envoy-gateway-main.envoy-gateway-system.svc.cluster.local;
             proxy_pass http://$envoy_gateway:80/robots.txt;
-            proxy_intercept_errors on;
+            error_page 473 =403 /_gateway_waf_blocked.html;
             error_page 403 404 502 503 = @robots_fallback;
         }
 
@@ -303,7 +320,7 @@ data:
           set $envoy_gateway envoy-gateway-main.envoy-gateway-system.svc.cluster.local;
 
           proxy_pass http://$envoy_gateway:80/sitemap.xml;
-          proxy_intercept_errors on;
+          error_page 473 =403 /_gateway_waf_blocked.html;
           error_page 403 404 502 503 = @sitemap_fallback;
         }
 
@@ -489,7 +506,7 @@ spec:
   template:
     metadata:
       annotations:
-        pmh.codes/config-revision: "2026-12-04-waf-client-ip"
+        pmh.codes/config-revision: "2026-12-04-waf-page"
       labels:
         app: gateway-nginx
     spec:
@@ -512,6 +529,9 @@ spec:
             - name: nginx-config
               mountPath: /etc/nginx/nginx.conf
               subPath: nginx.conf
+            - name: waf-page
+              mountPath: /etc/nginx/waf
+              readOnly: true
             - name: gateway-ech-secrets
               mountPath: /etc/nginx/ech/server.ech.pem
               subPath: server.ech.pem
@@ -540,6 +560,9 @@ spec:
         - name: nginx-config
           configMap:
             name: gateway-nginx-config
+        - name: waf-page
+          configMap:
+            name: gateway-waf-page
 ---
 apiVersion: v1
 kind: Service

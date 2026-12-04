@@ -11,7 +11,7 @@ spec:
   template:
     metadata:
       annotations:
-        pmh.codes/config-revision: "2026-10-02-1"
+        pmh.codes/config-revision: "2026-12-04-gateway-waf"
       labels:
         app: prometheus
     spec:
@@ -109,6 +109,39 @@ data:
       - /etc/prometheus/as218822-rules.yml
 
     scrape_configs:
+      - job_name: gateway-waf
+        metrics_path: /stats/prometheus
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names: [envoy-gateway-system]
+            selectors:
+              - role: pod
+                label: "gateway.envoyproxy.io/owning-gateway-namespace=gateway,gateway.envoyproxy.io/owning-gateway-name=main"
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_container_name, __meta_kubernetes_pod_container_port_name]
+            action: keep
+            regex: envoy;metrics
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+        metric_relabel_configs:
+          - source_labels: [__name__]
+            action: keep
+            regex: waf_filter_tx_total|waf_filter_tx_interruptions_ruleid_[0-9]+_phase_[a-z_]+|envoy_wasm_coraza_vm_reload_failure
+          # Coraza encodes these labels in the raw Envoy metric name.
+          - source_labels: [__name__]
+            regex: waf_filter_tx_interruptions_ruleid_([0-9]+)_phase_([a-z_]+)
+            target_label: rule_id
+            replacement: $1
+          - source_labels: [__name__]
+            regex: waf_filter_tx_interruptions_ruleid_([0-9]+)_phase_([a-z_]+)
+            target_label: phase
+            replacement: $2
+          - source_labels: [__name__]
+            regex: waf_filter_tx_interruptions_ruleid_[0-9]+_phase_[a-z_]+
+            target_label: __name__
+            replacement: waf_filter_tx_interruptions_total
+
       - job_name: cert-manager
         kubernetes_sd_configs:
           - role: pod

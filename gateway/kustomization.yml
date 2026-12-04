@@ -9,6 +9,10 @@ resources:
   - ./waf.yml
   - ./backend-policy.yml
   - ./service-alias.yml
+configMapGenerator:
+  - name: gateway-waf-page
+    files:
+      - _gateway_waf_blocked.html=waf-blocked.html
 images:
   - name: ghcr.io/pmh-only/nginx
     newTag: latest

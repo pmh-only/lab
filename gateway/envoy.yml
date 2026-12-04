@@ -112,3 +112,29 @@ spec:
             typed_config:
               "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
               sni: s3.pmh.codes
+    - type: "type.googleapis.com/envoy.config.listener.v3.Listener"
+      name: gateway/main/http
+      operation:
+        op: add
+        path: /default_filter_chain/filters/0/typed_config/local_reply_config
+        value:
+          mappers:
+            - filter:
+                and_filter:
+                  filters:
+                    - status_code_filter:
+                        comparison:
+                          op: EQ
+                          value:
+                            default_value: 403
+                    - extension_filter:
+                        name: envoy.access_loggers.extension_filters.cel
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.access_loggers.filters.cel.v3.ExpressionFilter
+                          # Coraza's local denial has empty response details.
+                          expression: >-
+                            response.code_details == '' &&
+                            'x-gateway-waf-page' in request.headers &&
+                            request.headers['x-gateway-waf-page'] == '1'
+              # Nginx renders this internal status back to the browser as 403.
+              status_code: 473
