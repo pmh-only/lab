@@ -196,6 +196,98 @@ h1, h2, h3, h4, .sf-heading { letter-spacing: -.025em; }
 .form-control:disabled, .form-control[readonly] { background: #f4f5f8; }
 .form-control.is-invalid { border-color: #dc3545; }
 
+/* Seahub 13 switches themes with data-bs-theme, not prefers-color-scheme.
+   Keep the branded rail, but let the workspace and controls follow that switch. */
+[data-bs-theme="dark"] {
+  --pmh-ink: #e6eaf2;
+  --pmh-muted: #a2adbf;
+  --pmh-line: #343b48;
+  --pmh-canvas: #171b23;
+  --pmh-blue: #9cb3ff;
+  --pmh-blue-hover: #bdcbff;
+  --pmh-blue-soft: #293858;
+}
+
+body[data-bs-theme="dark"],
+[data-bs-theme="dark"] body,
+[data-bs-theme="dark"] .main-panel,
+[data-bs-theme="dark"] .main-panel-center,
+[data-bs-theme="dark"] .cur-view-container,
+[data-bs-theme="dark"] .cur-view-path,
+[data-bs-theme="dark"] .side-panel-north,
+[data-bs-theme="dark"] .main-panel-north,
+[data-bs-theme="dark"] .header {
+  color: var(--pmh-ink);
+  background: var(--pmh-canvas);
+  border-color: var(--pmh-line);
+}
+
+[data-bs-theme="dark"] .cur-view-path .sf-heading,
+[data-bs-theme="dark"] .modal-title,
+[data-bs-theme="dark"] .table .name,
+[data-bs-theme="dark"] .table .name a {
+  color: var(--pmh-ink);
+}
+
+[data-bs-theme="dark"] .table thead th {
+  color: var(--pmh-muted);
+  background: #202631;
+}
+
+[data-bs-theme="dark"] .table td,
+[data-bs-theme="dark"] .dropdown-item,
+[data-bs-theme="dark"] .nav-tabs .nav-link,
+[data-bs-theme="dark"] .btn-secondary,
+[data-bs-theme="dark"] .btn-outline-secondary {
+  color: var(--pmh-ink);
+}
+
+[data-bs-theme="dark"] .table tbody tr:hover,
+[data-bs-theme="dark"] .table-hover tbody tr:hover,
+[data-bs-theme="dark"] .dropdown-item:hover,
+[data-bs-theme="dark"] .dropdown-item:focus,
+[data-bs-theme="dark"] .btn-secondary:hover,
+[data-bs-theme="dark"] .btn-outline-secondary:hover {
+  color: var(--pmh-ink);
+  background: #2a3343;
+}
+
+[data-bs-theme="dark"] .btn-secondary,
+[data-bs-theme="dark"] .btn-outline-secondary,
+[data-bs-theme="dark"] .form-control,
+[data-bs-theme="dark"] .dropdown-menu,
+[data-bs-theme="dark"] .modal-content,
+[data-bs-theme="dark"] .login-panel,
+[data-bs-theme="dark"] .login-form {
+  color: var(--pmh-ink);
+  background: #222834;
+  border-color: var(--pmh-line);
+}
+
+[data-bs-theme="dark"] .form-control:focus {
+  color: var(--pmh-ink);
+  background: #222834;
+}
+
+[data-bs-theme="dark"] .form-control::placeholder { color: var(--pmh-muted); }
+[data-bs-theme="dark"] .form-control:disabled,
+[data-bs-theme="dark"] .form-control[readonly] { background: #303744; }
+[data-bs-theme="dark"] .form-control.is-invalid { border-color: #e4737d; }
+[data-bs-theme="dark"] .dropdown-item.disabled,
+[data-bs-theme="dark"] .dropdown-item:disabled { color: var(--pmh-muted); background: transparent; }
+[data-bs-theme="dark"] .btn-primary {
+  color: #fff;
+  background-color: #3459d8;
+  border-color: #3459d8;
+}
+[data-bs-theme="dark"] .btn-primary:hover,
+[data-bs-theme="dark"] .btn-primary:focus,
+[data-bs-theme="dark"] .btn-primary:not(:disabled):not(.disabled):active {
+  color: #fff;
+  background-color: #2949bd;
+  border-color: #2949bd;
+}
+
 /* Don't change row heights: Seahub virtualizes some lists. */
 .table,
 .table thead th,
