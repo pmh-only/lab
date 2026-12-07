@@ -10,4 +10,4 @@ resources:
 images:
   - name: ghcr.io/librespeed/speedtest
     newTag: latest-alpine
-    digest: sha256:db8d01c617816421686fef9e56e5de85f6bc10724ae4356dea984566135b23f7
+    digest: sha256:441dd47aeee60c9cc45a548868528ace8585d6d106d1379124b33c69c49b45b6
