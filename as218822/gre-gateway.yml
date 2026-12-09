@@ -77,6 +77,12 @@ spec:
                 secretKeyRef:
                   name: as218822-router-wireguard
                   key: WG_LUNALIGHT_PRESHARED_KEY
+            - name: WG_VERIX_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: as218822-router-wireguard
+                  key: WG_VERIX_PRIVATE_KEY
+                  optional: true
             - name: WG_PORTAL_PRIVATE_KEY
               valueFrom:
                 secretKeyRef:
