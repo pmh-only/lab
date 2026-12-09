@@ -29,7 +29,7 @@ images:
     digest: sha256:d2224577cda4a60522a6f4a336d2ff83a55ca1d350b45818658427aa63b2c40f
   - name: ghcr.io/pmh-only/as218822-gre-gateway
     newTag: latest
-    digest: sha256:3572eb4295a3894da93328458ed869bf9e5a757f044ed82613a7ac639282c886
+    digest: sha256:65d3150b04b180522b9697d8cfa6f653793ab63d115ed657d50befd51eaeaec8
   - name: ghcr.io/pmh-only/as218822-looking-glass
     newTag: latest
     digest: sha256:b73ace37ee16bbdd1c51f9218b248f4346705f3fe5acce5a111eded3b2fc1775
