@@ -31,6 +31,6 @@ images:
     newTag: latest
     digest: sha256:9332054523223e2ddc18d8101799d54a4a8d823b030c53216f063a6c117773cd
   - name: registry.k8s.io/kube-state-metrics/kube-state-metrics
-    newTag: v2.20.0
+    newTag: v2.21.0
   - name: quay.io/thanos/thanos
     newTag: v0.42.5
