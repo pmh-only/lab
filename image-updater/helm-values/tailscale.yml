@@ -1,7 +1,7 @@
 operatorConfig:
   image:
     repository: tailscale/k8s-operator
-    tag: v1.106.4
+    tag: v1.106.5
 proxyConfig:
   image:
     repository: tailscale/tailscale
