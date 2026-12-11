@@ -14,7 +14,7 @@ configMapGenerator:
     files: [initialize.mjs]
 images:
   - name: docker
-    newTag: 29.10.1-dind
+    newTag: 29.10.2-dind
   - name: ghcr.io/pmh-only/solver
     newTag: latest
     digest: sha256:80d5102c131e26c33d62752903da36c0b257a25c00bd796d095cc9d47569f495
