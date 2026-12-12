@@ -35,10 +35,10 @@ images:
     digest: sha256:b73ace37ee16bbdd1c51f9218b248f4346705f3fe5acce5a111eded3b2fc1775
   - name: ghcr.io/pmh-only/as218822-console
     newTag: latest
-    digest: sha256:a7f80fdb43f61be2f3cc37015cca79a505bcc08fa35266a3cc592ceb18c2f958
+    digest: sha256:16a89d2193602576f86fda13580298905f2a827b27cc1bad06aa96c0657ce801
   - name: ghcr.io/pmh-only/as218822-website
     newTag: latest
-    digest: sha256:edbbc2063ab3ef451c77d7c8461a6b2a5aeb09ccd58e8ca214f146d24654fae3
+    digest: sha256:52bbe5e164297622750301c167ef893a765de4575598f219cb9fbe661e322389
   - name: ghcr.io/tailscale/tailscale
     newTag: latest
     digest: sha256:72c1e19e0aedca96b8533bbb0b4368564410ff20b17e53b804eb6c1f04a31be4
