@@ -26,7 +26,7 @@ images:
     digest: sha256:754e71685e716254c1df1cf0e58b6e3c6e1263220291d0d250c4c3bcd3821641
   - name: ghcr.io/pmh-only/as218822
     newTag: latest
-    digest: sha256:f17e1a36c37c9e11b3f863d856adc5a3612be708b3d65bcaba565fdb3ad5f5c3
+    digest: sha256:982ae6fab776872ea73c2548847f7589e411e6693c606dff0046d18691f3c3a6
   - name: ghcr.io/pmh-only/as218822-gre-gateway
     newTag: latest
     digest: sha256:87bc9408fa44450c7d761ea29ebc8af5683f2f595d74adf03ad39b2ad404bada
