@@ -14,6 +14,7 @@ spec:
       labels:
         app: dev
     spec:
+      hostname: pmhdev
       runtimeClassName: sysbox-runc
       hostUsers: false
       automountServiceAccountToken: false
