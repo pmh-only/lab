@@ -58,33 +58,56 @@ spec:
             capabilities:
               add:
                 - SYS_ADMIN
+          env:
+            - name: container
+              value: sysbox
           command: [/bin/sh, -ec]
           args:
             - |
               root=/state/rootfs
-              # Use this Pod's devices, process view, and network configuration
-              # while keeping the SSH session's writable filesystem on the claim.
+              # Make the claim the container's root while keeping the Pod's
+              # runtime mounts, including Sysbox's cgroup and process views.
+              mount --make-rprivate /
+              mount --bind "$root" "$root"
               for dir in dev proc sys; do
                 mount --rbind "/$dir" "$root/$dir"
-                mount --make-rprivate "$root/$dir"
               done
               for file in hostname hosts resolv.conf; do
                 mount --bind "/etc/$file" "$root/etc/$file"
               done
               mount -t tmpfs -o mode=0755,nosuid,nodev tmpfs "$root/run"
-              mkdir "$root/run/sshd" "$root/run/ssh-keys"
+              units="$root/run/systemd/system"
+              mkdir -p "$root/run/ssh-keys" "$root/run/systemd/journald.conf.d" \
+                "$units/sshd.service.d" "$units/multi-user.target.wants"
               mount --bind /ssh-keys "$root/run/ssh-keys"
-
-              exec chroot "$root" /usr/bin/sshd -D -e -p 2222 \
-                -o UsePAM=yes \
-                -o PermitRootLogin=no \
-                -o AllowUsers=pmh \
-                -o AuthenticationMethods=publickey \
-                -o PasswordAuthentication=no \
-                -o KbdInteractiveAuthentication=no \
-                -o AuthorizedKeysFile=none \
-                -o 'AuthorizedKeysCommand=/usr/bin/cat /run/ssh-keys/authorized_keys' \
+              # Sysbox supplies a dummy /dev/kmsg and cannot mount these host kernel filesystems.
+              printf '[Journal]\nReadKMsg=no\n' > "$root/run/systemd/journald.conf.d/sysbox.conf"
+              for unit in sys-kernel-config.mount sys-kernel-debug.mount sys-kernel-tracing.mount; do
+                ln -s /dev/null "$units/$unit"
+              done
+              ln -s /usr/lib/systemd/system/sshd.service "$units/multi-user.target.wants/sshd.service"
+              cat > "$units/sshd.service.d/dev.conf" <<'EOF'
+              [Service]
+              ExecStart=
+              ExecStart=/usr/bin/sshd -D -e -p 2222 \
+                -o UsePAM=yes -o PermitRootLogin=no -o AllowUsers=pmh \
+                -o AuthenticationMethods=publickey -o PasswordAuthentication=no \
+                -o KbdInteractiveAuthentication=no -o AuthorizedKeysFile=none \
+                -o "AuthorizedKeysCommand=/usr/bin/cat /run/ssh-keys/authorized_keys" \
                 -o AuthorizedKeysCommandUser=pmh
+              EOF
+
+              # Stack the old root on the new one, then detach it without
+              # creating a mount point or copying state into the claim.
+              cd "$root"
+              pivot_root . .
+              umount -l .
+              cd /
+              exec /sbin/init
+          lifecycle:
+            preStop:
+              exec:
+                command: [/usr/bin/kill, -s, RTMIN+3, "1"]
           ports:
             - name: ssh
               containerPort: 2222
