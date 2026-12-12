@@ -1,0 +1,109 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dev
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: dev
+  template:
+    metadata:
+      labels:
+        app: dev
+    spec:
+      runtimeClassName: sysbox-runc
+      hostUsers: false
+      automountServiceAccountToken: false
+      initContainers:
+        - name: seed-root
+          image: ghcr.io/pkgforge-dev/archlinux:aarch64@sha256:097b1caf0439dde37cda1f729c741bbf398dfaa7497b3bd53779200f6e6b37ae
+          command: [/bin/bash, -ec]
+          args:
+            - |
+              set -o pipefail
+              if [ -d /state/rootfs ]; then
+                exit 0
+              fi
+
+              pacman -Syu --noconfirm --needed openssh sudo
+              pacman -Scc --noconfirm
+              useradd --create-home --shell /bin/bash pmh
+              install -d -m 0750 /etc/sudoers.d
+              printf '%s\n' 'pmh ALL=(ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/pmh
+              chmod 0440 /etc/sudoers.d/pmh
+              visudo -c
+              ssh-keygen -A
+
+              # Publish the root only after the copy succeeds so retries can start cleanly.
+              rm -rf /state/.rootfs
+              mkdir /state/.rootfs
+              tar -C / --one-file-system --numeric-owner \
+                --exclude=./dev --exclude=./proc --exclude=./sys --exclude=./run \
+                --exclude=./state --exclude=./etc/hostname --exclude=./etc/hosts \
+                --exclude=./etc/resolv.conf -cpf - . |
+                tar -C /state/.rootfs --numeric-owner -xpf -
+              mkdir /state/.rootfs/{dev,proc,sys,run}
+              touch /state/.rootfs/etc/{hostname,hosts,resolv.conf}
+              mv /state/.rootfs /state/rootfs
+          volumeMounts:
+            - name: root
+              mountPath: /state
+      containers:
+        - name: ssh
+          image: ghcr.io/pkgforge-dev/archlinux:aarch64@sha256:097b1caf0439dde37cda1f729c741bbf398dfaa7497b3bd53779200f6e6b37ae
+          securityContext:
+            capabilities:
+              add:
+                - SYS_ADMIN
+          command: [/bin/sh, -ec]
+          args:
+            - |
+              root=/state/rootfs
+              # Use this Pod's devices, process view, and network configuration
+              # while keeping the SSH session's writable filesystem on the claim.
+              for dir in dev proc sys; do
+                mount --rbind "/$dir" "$root/$dir"
+                mount --make-rprivate "$root/$dir"
+              done
+              for file in hostname hosts resolv.conf; do
+                mount --bind "/etc/$file" "$root/etc/$file"
+              done
+              mount -t tmpfs -o mode=0755,nosuid,nodev tmpfs "$root/run"
+              mkdir "$root/run/sshd" "$root/run/ssh-keys"
+              mount --bind /ssh-keys "$root/run/ssh-keys"
+
+              exec chroot "$root" /usr/bin/sshd -D -e -p 2222 \
+                -o UsePAM=yes \
+                -o PermitRootLogin=no \
+                -o AllowUsers=pmh \
+                -o AuthenticationMethods=publickey \
+                -o PasswordAuthentication=no \
+                -o KbdInteractiveAuthentication=no \
+                -o AuthorizedKeysFile=none \
+                -o 'AuthorizedKeysCommand=/usr/bin/cat /run/ssh-keys/authorized_keys' \
+                -o AuthorizedKeysCommandUser=pmh
+          ports:
+            - name: ssh
+              containerPort: 2222
+          readinessProbe:
+            tcpSocket:
+              port: ssh
+          volumeMounts:
+            - name: root
+              mountPath: /state
+            - name: ssh-keys
+              mountPath: /ssh-keys
+              readOnly: true
+      volumes:
+        - name: root
+          persistentVolumeClaim:
+            claimName: dev-root
+        - name: ssh-keys
+          secret:
+            secretName: dev-ssh
+            items:
+              - key: authorized_keys
+                path: authorized_keys
