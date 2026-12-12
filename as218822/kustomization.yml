@@ -26,7 +26,7 @@ images:
     digest: sha256:754e71685e716254c1df1cf0e58b6e3c6e1263220291d0d250c4c3bcd3821641
   - name: ghcr.io/pmh-only/as218822
     newTag: latest
-    digest: sha256:5716cbe094ad4e8ca96bd4b7759c789d68f4cc32de85670db0b4dee3f624bc92
+    digest: sha256:f17e1a36c37c9e11b3f863d856adc5a3612be708b3d65bcaba565fdb3ad5f5c3
   - name: ghcr.io/pmh-only/as218822-gre-gateway
     newTag: latest
     digest: sha256:65d3150b04b180522b9697d8cfa6f653793ab63d115ed657d50befd51eaeaec8
@@ -38,7 +38,7 @@ images:
     digest: sha256:a7f80fdb43f61be2f3cc37015cca79a505bcc08fa35266a3cc592ceb18c2f958
   - name: ghcr.io/pmh-only/as218822-website
     newTag: latest
-    digest: sha256:5b783a05ca465def3382a6e397b34849755d90567e900c016401ed90086fc642
+    digest: sha256:edbbc2063ab3ef451c77d7c8461a6b2a5aeb09ccd58e8ca214f146d24654fae3
   - name: ghcr.io/tailscale/tailscale
     newTag: latest
     digest: sha256:72c1e19e0aedca96b8533bbb0b4368564410ff20b17e53b804eb6c1f04a31be4
