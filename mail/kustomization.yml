@@ -11,7 +11,7 @@ resources:
 images:
   - name: ghcr.io/pmh-only/mail
     newTag: latest
-    digest: sha256:72bf38a4161ad22f06006d357d42a1974348a718adede9eb618db50fe55d4b45
+    digest: sha256:7f52f6bcb93ed9296ae86e19119dcab7dabb5057f9f31c7e126d35a4d698cb1d
   - name: ghcr.io/pmh-only/mail-worker
     newTag: latest
-    digest: sha256:825eabc49c2c8dc73ae1d639b82394b3caf2b4bb069bebe1f0687dd0d3340c0d
+    digest: sha256:742f30893a845b9b4c254592fca2bb6732ef0432f02a7c9913767c10e283acc5
