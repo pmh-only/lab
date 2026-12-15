@@ -21,7 +21,7 @@ images:
     digest: sha256:59b607ff82150fbaf5f5c4f7ebe8517d92da468a08e481197b9cb70241e2dcfe
   - name: cr.fluentbit.io/fluent/fluent-bit
     newTag: latest
-    digest: sha256:8db4e4fc1009fd6dabac7e6a3366ad006ca0c3a140ea938db79044d52964943d
+    digest: sha256:eea52a2acac36efb36a1c19b14adce3b739ac2fe75aaa1a2cb6947a314db4caa
   - name: ghcr.io/pmh-only/busybox
     newTag: latest
     digest: sha256:acc26cdd01861f918deae268e87b15bbe179169b5fe8bc876c3f31b689db4163
