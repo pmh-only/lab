@@ -25,7 +25,7 @@ configMapGenerator:
 images:
   - name: ghcr.io/immich-app/immich-server
     newTag: release
-    digest: sha256:fc880c1bf665b4aab1e74c15e56ab871225989cd546536e6b77e771869af06bd
+    digest: sha256:28d427a66d98fd2812211fb596639eab213d3450472b458601cf8de8d2e81440
   - name: ghcr.io/immich-app/immich-machine-learning
     newTag: release
     digest: sha256:a8a8c972335745250e80b45d4bbaa5f011c3d66f17729f4ecb0ce9147d07525d
