@@ -1,6 +1,6 @@
 image:
   repository: quay.io/jetstack/cert-manager-controller
-  tag: "v1.21.4"
+  tag: "v1.22.0"
 webhook:
   image:
     repository: quay.io/jetstack/cert-manager-webhook
