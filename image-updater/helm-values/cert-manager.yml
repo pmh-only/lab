@@ -4,7 +4,7 @@ image:
 webhook:
   image:
     repository: quay.io/jetstack/cert-manager-webhook
-    tag: "v1.21.3"
+    tag: "v1.21.4"
 cainjector:
   image:
     repository: quay.io/jetstack/cert-manager-cainjector
