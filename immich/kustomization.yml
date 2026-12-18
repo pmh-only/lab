@@ -28,7 +28,7 @@ images:
     digest: sha256:28d427a66d98fd2812211fb596639eab213d3450472b458601cf8de8d2e81440
   - name: ghcr.io/immich-app/immich-machine-learning
     newTag: release
-    digest: sha256:a8a8c972335745250e80b45d4bbaa5f011c3d66f17729f4ecb0ce9147d07525d
+    digest: sha256:bf48002b2d1a0e0a63fd4c9d9f43e554fc92c3f488bcf11952f3efe33fb5ca87
   - name: ghcr.io/immich-app/postgres
     newTag: 14-vectorchord0.4.3-pgvectors0.2.0
     digest: sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
