@@ -31,7 +31,7 @@ configMapGenerator:
 images:
   - name: ghcr.io/pmh-only/lab-nameserver
     newTag: latest
-    digest: sha256:477505fd7392e1365420719e35d01fd5452877700c4520106e55c92eabd7f391
+    digest: sha256:f7136a635734acf103daa23dcb1906afc4dba853351803291e144fa9dc954c4f
   - name: ghcr.io/pmh-only/technitium
     newTag: latest
     digest: sha256:00cea6a251adfef4f7cb10d6b7c8bd16c7701e28f23dd01430da0f9b7c6f2e46
