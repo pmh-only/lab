@@ -11,7 +11,7 @@ spec:
   template:
     metadata:
       annotations:
-        pmh.codes/config-revision: "2026-12-04-gateway-waf"
+        pmh.codes/config-revision: "2026-12-21-as218822-bird-edge"
       labels:
         app: prometheus
     spec:
@@ -169,6 +169,22 @@ data:
             regex: bird-metrics
           - source_labels: [__meta_kubernetes_pod_name]
             target_label: pod
+
+      - job_name: as218822-bird-edge
+        scrape_interval: 30s
+        # The core pod reaches these exporters over the existing WireGuard links.
+        static_configs:
+          - targets: [bird-0.bird.as218822.svc.cluster.local:9003]
+            labels: {location: amsterdam-edge}
+          - targets: [bird-0.bird.as218822.svc.cluster.local:9003]
+            labels: {location: switzerland-edge}
+        relabel_configs:
+          - source_labels: [location]
+            target_label: __metrics_path__
+            replacement: /metrics/$1
+          - source_labels: [__address__, __metrics_path__]
+            separator: ""
+            target_label: instance
 
       - job_name: as218822-tailscale
         scrape_interval: 30s

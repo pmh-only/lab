@@ -213,6 +213,10 @@ spec:
               value: route64_sg_v6
             - name: LG_PROBE_TARGETS
               value: 2606:4700:4700::1111,2001:4860:4860::8888
+            - name: LG_EDGE_METRICS
+              value: >-
+                {"amsterdam-edge":"http://[fd00:218:822:474::1]:9003/metrics",
+                "switzerland-edge":"http://[fd00:218:822:475::1]:9003/metrics"}
           ports:
             - name: looking-glass
               containerPort: 8080
