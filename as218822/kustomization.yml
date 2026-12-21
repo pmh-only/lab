@@ -32,10 +32,10 @@ images:
     digest: sha256:78436a49d2ce654c38bf1ab0043b3175053052409e555a688c7b31dfcb1fde43
   - name: ghcr.io/pmh-only/as218822-looking-glass
     newTag: latest
-    digest: sha256:b73ace37ee16bbdd1c51f9218b248f4346705f3fe5acce5a111eded3b2fc1775
+    digest: sha256:1a790e9ed72b3d86b22001a707e4e2e389f31342fd35571c46e4af35980bc64a
   - name: ghcr.io/pmh-only/as218822-console
     newTag: latest
-    digest: sha256:16a89d2193602576f86fda13580298905f2a827b27cc1bad06aa96c0657ce801
+    digest: sha256:9a715128d2aece325294c273b1b2c647b0fa5b2f97d7d8ebdd5ab3471a51f540
   - name: ghcr.io/pmh-only/as218822-website
     newTag: latest
     digest: sha256:52bbe5e164297622750301c167ef893a765de4575598f219cb9fbe661e322389
