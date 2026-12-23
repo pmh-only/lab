@@ -6,13 +6,13 @@ PVC. Both images are digest-pinned and support the cluster's ARM64 nodes.
 
 `authentik/blueprints/cap.yaml` embeds the password and interactive CAPTCHA in the
 identification form of `lab-internal-authentication`. The server verifies the
-single-use CAPTCHA **before checking the password**. Invalid credentials or MFA
-restart the entire flow without retaining context, requiring a new CAPTCHA.
+single-use CAPTCHA **before checking the password**. Invalid credentials restart
+the flow with a new CAPTCHA; an invalid MFA code retries the MFA stage.
 Direct Discord source flows are unchanged.
-`default-authentication-flow` first presents **Continue with Internal** and
-**Continue with Discord** as direct navigation buttons, without radios or an
-extra Continue step. Fixed same-origin links open the native child flows and
-preserve the original, HTML-escaped `next`/OIDC query.
+`default-authentication-flow` presents **Continue with Internal**, **Continue
+with a passkey**, and **Continue with Discord** as direct navigation buttons.
+Fixed same-origin links open the native child flows and preserve the original,
+HTML-escaped `next`/OIDC query.
 The internal flow has its own identification stage and no source buttons.
 The Discord flow uses native source-only identification (no password/CAPTCHA),
 so authentik constructs its OAuth URL, state and return path as usual.
@@ -31,6 +31,14 @@ HTTPS endpoint and self-hosted widget. A small Git-managed module served by
 authentik styles the widget dark and sizes its iframe without scrollbars.
 Do not put the CAPTCHA endpoints behind
 authentik authentication: that would create a login dependency loop.
+
+## Passkey sign-in
+
+Sign in with a local account at `https://auth.pmh.codes` and open **User
+settings → Credentials → MFA Devices → Enroll → Passkey**. After enrolling,
+choose **Continue with a passkey** on the sign-in screen. The flow requires a
+discoverable WebAuthn credential and device user verification. Discord-linked
+accounts continue to sign in through Discord so the guild check still runs.
 
 ## First deployment
 
@@ -117,9 +125,11 @@ curl --fail --output /dev/null https://cap.pmh.codes/assets/widget.js
 
 In a private browser window, confirm the login form presents password and Cap,
 valid solves allow password verification, invalid tokens fail, and existing MFA
-still runs. Invalid passwords and MFA must restart the flow with a new CAPTCHA.
-A Cap outage
-must fail closed. Do not claim deployment complete from manifest validation alone.
+still runs. Invalid passwords must restart the flow with a new CAPTCHA; invalid
+MFA codes must retry the MFA stage. A Cap outage must fail closed.
+For passkeys, start from an application login in a fresh browser session and
+confirm that a registered passkey returns you to the application.
+Do not claim deployment complete from manifest validation alone.
 
 `authentik/tests/cap-guard.py` checks the live blueprint, retry actions and server
 verification order with mocked credentials. Run it using the command in its

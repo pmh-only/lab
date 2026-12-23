@@ -87,6 +87,107 @@ entries:
       stage: !KeyOf discord-identification
       order: 0
 
+  # A local passkey must not replace the Discord source's guild check.
+  - model: authentik_policies_expression.expressionpolicy
+    id: passkey-local-account
+    identifiers:
+      name: lab-passkey-local-account
+    attrs:
+      expression: |
+        user = request.context.get("pending_user") or getattr(request.http_request, "user", None)
+        return (
+            user is not None
+            and user.is_authenticated
+            and user.is_active
+            and user.type == "internal"
+            and not user.usersourceconnection_set.filter(source__slug="discord").exists()
+        )
+
+  - model: authentik_flows.flow
+    id: passkey-flow
+    identifiers:
+      slug: lab-passkey-authentication
+    attrs:
+      name: Passkey login
+      title: Sign in with a passkey
+      designation: authentication
+      authentication: none
+  - model: authentik_stages_authenticator_validate.authenticatorvalidatestage
+    id: passkey-validation
+    identifiers:
+      name: lab-passkey-validation
+    attrs:
+      device_classes: [webauthn]
+      not_configured_action: deny
+      last_auth_threshold: seconds=0
+      webauthn_user_verification: required
+  - model: authentik_stages_deny.denystage
+    id: passkey-deny
+    identifiers:
+      name: lab-passkey-deny
+    attrs:
+      deny_message: Passkey sign-in is only available for local accounts. Use your usual sign-in method.
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf passkey-flow
+      stage: !KeyOf passkey-validation
+      order: 10
+  # Evaluate the account only after WebAuthn identifies it.
+  - model: authentik_flows.flowstagebinding
+    id: passkey-deny-binding
+    identifiers:
+      target: !KeyOf passkey-flow
+      stage: !KeyOf passkey-deny
+      order: 20
+    attrs:
+      evaluate_on_plan: false
+      re_evaluate_policies: true
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf passkey-deny-binding
+      policy: !KeyOf passkey-local-account
+      order: 0
+    attrs:
+      negate: true
+      failure_result: true
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf passkey-flow
+      stage: !Find [authentik_stages_user_login.userloginstage, [name, default-authentication-login]]
+      order: 100
+
+  # Keep MFA WebAuthn setup separate so existing security keys still work.
+  - model: authentik_flows.flow
+    id: passkey-setup-flow
+    identifiers:
+      slug: lab-passkey-setup
+    attrs:
+      name: Passkey setup
+      title: Add a passkey
+      designation: stage_configuration
+      authentication: require_authenticated
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf passkey-setup-flow
+      policy: !KeyOf passkey-local-account
+      order: 0
+    attrs:
+      failure_result: false
+  - model: authentik_stages_authenticator_webauthn.authenticatorwebauthnstage
+    id: passkey-setup
+    identifiers:
+      name: lab-passkey-setup
+    attrs:
+      configure_flow: !KeyOf passkey-setup-flow
+      friendly_name: Passkey
+      resident_key_requirement: required
+      user_verification: required
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf passkey-setup-flow
+      stage: !KeyOf passkey-setup
+      order: 0
+
   - model: authentik_stages_prompt.prompt
     id: login-method
     identifiers:
@@ -109,6 +210,7 @@ entries:
         encoded = query.urlencode() if hasattr(query, "urlencode") else urlencode(query, doseq=True)
         suffix = ("?" + encoded) if encoded else ""
         internal = escape("/if/flow/lab-internal-authentication/" + suffix)
+        passkey = escape("/if/flow/lab-passkey-authentication/" + suffix)
         discord = escape("/if/flow/lab-discord-entry/" + suffix)
         return f"""
         <span class="pmh-login-methods">
@@ -116,6 +218,10 @@ entries:
           <a class="pmh-login-method pmh-login-method--internal" href="{internal}">
             <span class="pmh-login-method-icon" aria-hidden="true"></span>
             <span>Continue with Internal</span>
+          </a>
+          <a class="pmh-login-method pmh-login-method--passkey" href="{passkey}">
+            <span class="pmh-login-method-icon" aria-hidden="true"></span>
+            <span>Continue with a passkey</span>
           </a>
           <a class="pmh-login-method pmh-login-method--discord" href="{discord}">
             <span class="pmh-login-method-icon" aria-hidden="true"></span>
