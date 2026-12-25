@@ -30,7 +30,7 @@
     font-family: var(--pf-global--FontFamily--text);
 }
 
-/* Flow layout only: native stages, messages, MFA and locale controls stay intact. */
+/* Flow layout only: native stages, messages and MFA stay intact. */
 :host(ak-flow-executor) [part="login"] {
     --pf-c-login--PaddingTop: 4rem;
     --pf-c-login--PaddingBottom: 2rem;
@@ -212,10 +212,7 @@
 }
 
 :host(ak-flow-executor) [part="locale-select"] {
-    top: 1.5rem;
-    left: 1.5rem;
-    font-size: .8125rem;
-    opacity: .7;
+    display: none;
 }
 
 /* User library: quiet surfaces, clear hierarchy and generous app-card spacing. */
