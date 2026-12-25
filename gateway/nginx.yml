@@ -221,12 +221,20 @@ data:
         ""      $site_corp;
       }
 
+      # The same Discord uploads are also reachable through the standard S3 aliases.
+      map "$host:$uri" $discord_upload_csp {
+        default "";
+        ~^s3\.pmh\.codes:/discordtest/community-html(?:/|$) "sandbox allow-scripts; base-uri 'none'; frame-ancestors 'none'";
+        ~^discordtest\.(s3\.)?pmh\.codes:/community-html(?:/|$) "sandbox allow-scripts; base-uri 'none'; frame-ancestors 'none'";
+      }
+
       add_header Alt-Svc 'h3=":443"; ma=86400' always;
       add_header X-Frame-Options 'SAMEORIGIN' always;
       add_header X-Content-Type-Options 'nosniff' always;
       add_header Referrer-Policy 'strict-origin' always;
       add_header Permissions-Policy 'geolocation=(), microphone=()' always;
       add_header Content-Security-Policy "manifest-src 'self'; frame-ancestors 'self' https://pmh.codes https://*.pmh.codes$csp_scripts" always;
+      add_header Content-Security-Policy $discord_upload_csp always;
       add_header Content-Security-Policy-Report-Only $csp_report_only always;
       add_header Cross-Origin-Opener-Policy $gateway_coop always;
       add_header Cross-Origin-Resource-Policy $gateway_corp always;
@@ -507,7 +515,7 @@ spec:
   template:
     metadata:
       annotations:
-        pmh.codes/config-revision: "2026-12-04-waf-page"
+        pmh.codes/config-revision: "2026-12-25-discord-html"
       labels:
         app: gateway-nginx
     spec:
