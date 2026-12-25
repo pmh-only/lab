@@ -10,4 +10,4 @@ resources:
 images:
   - name: ghcr.io/pmh-only/go
     newTag: latest
-    digest: sha256:4701a81ce73c800cc5cfe58059718ff1f4146e4c9993d9fd258046cad1e4a15f
+    digest: sha256:9b94ad7b50396a3f00dd14032a10405f31f9c67f1eedf0c26c06d4c1854a63c6
