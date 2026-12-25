@@ -36,9 +36,10 @@ authentik authentication: that would create a login dependency loop.
 
 Sign in with a local account at `https://auth.pmh.codes` and open **User
 settings → Credentials → MFA Devices → Enroll → Passkey**. After enrolling,
-choose **Continue with a passkey** on the sign-in screen. The flow requires a
-discoverable WebAuthn credential and device user verification. Discord-linked
-accounts continue to sign in through Discord so the guild check still runs.
+choose **Continue with a passkey** on the sign-in screen and complete the Cap
+CAPTCHA. The flow then prompts for a discoverable WebAuthn credential with
+device user verification. Discord-linked accounts continue to sign in through
+Discord so the guild check still runs.
 
 ## First deployment
 
@@ -128,7 +129,8 @@ valid solves allow password verification, invalid tokens fail, and existing MFA
 still runs. Invalid passwords must restart the flow with a new CAPTCHA; invalid
 MFA codes must retry the MFA stage. A Cap outage must fail closed.
 For passkeys, start from an application login in a fresh browser session and
-confirm that a registered passkey returns you to the application.
+confirm that Cap must be completed before the passkey prompt and that a
+registered passkey returns you to the application.
 Do not claim deployment complete from manifest validation alone.
 
 `authentik/tests/cap-guard.py` checks the live blueprint, retry actions and server
@@ -142,6 +144,7 @@ docstring; it does not attempt passwords against real accounts or alter MFA data
   Cap site-secret reset and Vault integration update instead of rotating it alone.
 - Update image digests through Git review; do not silently follow `latest`.
 - To disable CAPTCHA, set the identification stage's `captcha_stage` to `null`
-  in its blueprint and sync. Removing the blueprint file does not undo imported
-  settings. For emergency recovery use `ak shell` through Kubernetes access and
-  reconcile the same change in Git.
+  for internal sign-in or set the `cap-captcha` binding in the passkey flow to
+  `state: absent` for passkey sign-in, then sync. Removing the blueprint file
+  does not undo imported settings. For emergency recovery use `ak shell`
+  through Kubernetes access and reconcile the same change in Git.

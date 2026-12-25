@@ -79,10 +79,13 @@ assert passkey_validation.not_configured_action == "deny"
 assert passkey_validation.last_auth_threshold == "seconds=0"
 passkey_bindings = FlowStageBinding.objects.filter(target__slug="lab-passkey-authentication")
 assert list(passkey_bindings.values_list("stage__name", flat=True)) == [
+    "cap-captcha",
     "lab-passkey-validation",
     "lab-passkey-deny",
     "default-authentication-login",
 ]
+assert identification.captcha_stage.interactive
+assert passkey_bindings.get(stage=identification.captcha_stage).invalid_response_action == "retry"
 deny_binding = passkey_bindings.get(stage__name="lab-passkey-deny")
 assert deny_binding.re_evaluate_policies and not deny_binding.evaluate_on_plan
 local_account = ExpressionPolicy.objects.get(name="lab-passkey-local-account")
@@ -159,6 +162,6 @@ with (
         raise AssertionError("Invalid password accepted")
 assert events == ["captcha", "password"], events
 print(
-    "CAP_GUARD_PASS: CAPTCHA gates passwords, login links preserve the return query, "
+    "CAP_GUARD_PASS: CAPTCHA gates passwords and passkeys, login links preserve the return query, "
     "and passkeys are local-only."
 )
