@@ -5,7 +5,6 @@ resources:
   - ./secret.yml
   - ./deployment.yml
   - ./service.yml
-  # Native admin, editable OAuth/UI, media I/O and local backup checks passed.
   - ./ingress.yml
   - ./pvc.yml
   - ./initialize-job.yml

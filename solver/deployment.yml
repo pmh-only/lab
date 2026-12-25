@@ -177,8 +177,7 @@ spec:
         - name: native-bootstrap
           configMap:
             name: solver-native-bootstrap
-        # Keep the original read-only Kubernetes view capability in Solver only.
-        # Docker and bootstrap containers receive no Kubernetes API token.
+        # Only Solver mounts the service account token for read-only API access.
         - name: cluster-view
           projected:
             sources:

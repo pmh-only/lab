@@ -2,8 +2,8 @@ version: 1
 metadata:
   name: Lab - Cap CAPTCHA
 entries:
-  # Keep selection, internal credentials and source login in separate native
-  # flows. Direct buttons preserve the executor's original next/OIDC query.
+  # The sign-in chooser links to separate login flows and carries the next/OIDC
+  # query into each flow.
   - model: authentik_flows.flow
     id: internal-flow
     identifiers:
@@ -164,7 +164,7 @@ entries:
       stage: !Find [authentik_stages_user_login.userloginstage, [name, default-authentication-login]]
       order: 100
 
-  # Keep MFA WebAuthn setup separate so existing security keys still work.
+  # Passkey enrollment uses a separate flow from security-key MFA setup.
   - model: authentik_flows.flow
     id: passkey-setup-flow
     identifiers:

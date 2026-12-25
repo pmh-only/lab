@@ -7,7 +7,6 @@ resources:
   - ./aggregator.yml
   - ./collector_cm.yml
   - ./collector.yml
-  # Real Gateway log privacy, native dashboard and /ws handshake verified.
   - ./ingress.yml
 configMapGenerator:
   - name: traffic-preparation

@@ -15,7 +15,8 @@ entries:
         identifier = str(connection.identifier) if connection else ""
         return {"discord_id": identifier} if identifier.isascii() and identifier.isdigit() and 17 <= len(identifier) <= 20 else {}
 
-  # Preserve the existing standard mappings and all other provider settings.
+  # Solver uses the standard OpenID, email, and profile mappings, along with
+  # the Discord ID for accounts linked to Discord.
   - model: authentik_providers_oauth2.oauth2provider
     identifiers:
       client_id: lab-solver

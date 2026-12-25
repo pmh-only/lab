@@ -4,33 +4,29 @@
 Valkey holds keys, sessions and widget assets; DuckDB holds analytics on a separate
 PVC. Both images are digest-pinned and support the cluster's ARM64 nodes.
 
-`authentik/blueprints/cap.yaml` embeds the password and interactive CAPTCHA in the
-identification form of `lab-internal-authentication`. The server verifies the
-single-use CAPTCHA **before checking the password**. Invalid credentials restart
-the flow with a new CAPTCHA; an invalid MFA code retries the MFA stage.
-Direct Discord source flows are unchanged.
-`default-authentication-flow` presents **Continue with Internal**, **Continue
-with a passkey**, and **Continue with Discord** as direct navigation buttons.
-Fixed same-origin links open the native child flows and preserve the original,
-HTML-escaped `next`/OIDC query.
-The internal flow has its own identification stage and no source buttons.
-The Discord flow uses native source-only identification (no password/CAPTCHA),
-so authentik constructs its OAuth URL, state and return path as usual.
-The shared built-in identification stage keeps its Discord source unchanged.
-`login-choice.yaml` removes objects from the earlier selector experiment.
-The selector's button styling is CSS-only in `authentik/branding/theme.css`;
-`branding-css.yaml` reconciles it into the existing brand via a ConfigMap-backed
-worker environment value. Native link/keyboard navigation and routing stay intact.
-Existing HTTP sessions can retain a pickled plan from before this change.
-After upgrading from the previous flow, run
-`authentik/migrate-pending-login-plans.py` to preview and selectively clear only
-obsolete unauthenticated entry plans. It preserves authenticated sessions and
-the original return query. New-browser-only tests do not cover this migration.
-Verification uses the internal Cap service with JSON; browsers use the public
-HTTPS endpoint and self-hosted widget. A small Git-managed module served by
-authentik styles the widget dark and sizes its iframe without scrollbars.
-Do not put the CAPTCHA endpoints behind
-authentik authentication: that would create a login dependency loop.
+The sign-in page links to the internal, passkey, and Discord flows. Links stay on
+the same origin and carry the HTML-escaped `next`/OIDC query. The internal flow
+has no source buttons: `authentik/blueprints/cap.yaml` puts the password and
+CAPTCHA on the same form. The server verifies the single-use CAPTCHA
+**before checking the password**. An invalid password starts a new CAPTCHA, while an
+invalid MFA code retries the MFA stage.
+
+The Discord flow uses the Authentik source directly, without a password or
+CAPTCHA. Authentik builds the OAuth URL, handles state, and returns users to
+their application. The built-in identification stage also offers Discord sign-in.
+`branding-css.yaml` applies `authentik/branding/theme.css` to the chooser using
+the worker's ConfigMap-backed environment. The buttons are regular links.
+
+`login-choice.yaml` removes the earlier selector objects. When upgrading from
+that selector, use `authentik/migrate-pending-login-plans.py` to preview and clear
+obsolete plans from unauthenticated sessions. The migration preserves
+authenticated sessions and the return query. Test with a session created before
+the upgrade to cover this path.
+
+Authentik sends a JSON request to the internal Cap service to verify each solve.
+Browsers load the self-hosted widget over public HTTPS, and a module served by
+Authentik sets its dark theme and iframe size. The public CAPTCHA endpoints
+must be reachable before login, or the sign-in flow would depend on itself.
 
 ## Passkey sign-in
 
@@ -131,7 +127,6 @@ MFA codes must retry the MFA stage. A Cap outage must fail closed.
 For passkeys, start from an application login in a fresh browser session and
 confirm that Cap must be completed before the passkey prompt and that a
 registered passkey returns you to the application.
-Do not claim deployment complete from manifest validation alone.
 
 `authentik/tests/cap-guard.py` checks the live blueprint, retry actions and server
 verification order with mocked credentials. Run it using the command in its

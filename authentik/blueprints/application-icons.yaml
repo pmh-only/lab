@@ -2,7 +2,7 @@ version: 1
 metadata:
   name: Lab - Application icons and categories
 entries:
-  # Only update appearance; preserve providers, launch URLs, and access policies.
+  # This blueprint owns application icons and groups.
   - model: authentik_core.application
     identifiers: {slug: go}
     attrs:

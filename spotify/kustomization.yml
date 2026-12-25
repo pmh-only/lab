@@ -6,7 +6,6 @@ resources:
   - ./pvc.yml
   - ./deployment.yml
   - ./service.yml
-  # Native migrations, empty-history and OAuth/state checks verified privately.
   - ./ingress.yml
 patches:
   - target:

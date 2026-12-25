@@ -4,8 +4,8 @@ metadata:
   name: router-public-config
   namespace: as218822
 data:
-  # Public keys derived from the existing Vault-held internal/portal identities.
-  # External upstream private keys remain in the original encrypted dotenv.
+  # WireGuard public keys for the core, GRE gateway, and portal.
+  # Upstream private keys are stored in the encrypted dotenv.
   WG_CORE_PUBLIC_KEY: bRqN6RYbr1KgvPU6RL8xUtmddng370XPT+jTuLB5hDo=
   WG_GRE_GATEWAY_PUBLIC_KEY: QwCxTrzHIbswN/3nXXou6mB0fsVZOAiDr0UI23W0awQ=
   WG_PORTAL_PUBLIC_KEY: Cbx+GrJHZ1hGgaKCsYUCkkJidfc3ydWnbN5oaChmWT0=

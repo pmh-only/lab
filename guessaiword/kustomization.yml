@@ -6,7 +6,6 @@ resources:
   - ./deployment.yml
   - ./service.yml
   - ./pvc.yml
-  # Actual native gameplay/AI/file-H2 restart persistence checked privately.
   - ./ingress.yml
 images:
   - name: ghcr.io/pmh-only/guess-ai-word

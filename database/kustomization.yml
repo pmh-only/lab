@@ -33,11 +33,11 @@ configMapGenerator:
       - backup/export.sh
       - backup/upload.sh
       - backup/clickhouse.sh
-# Legacy backup sidecars stay off: checked CronJobs back up over the Services
-# without restarting the database writers or sharing their live data volumes.
+# Backup CronJobs connect through the database Services, with no need to
+# restart the database pods or mount their live data volumes.
 patches:
   # A node-local RWO PVC can still be mounted by two Pods on the same node.
-  # Never overlap database writers during a Secret-triggered restart.
+  # Recreate prevents overlapping writers during a restart.
   - target:
       group: apps
       version: v1

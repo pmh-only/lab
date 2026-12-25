@@ -22,8 +22,7 @@ data:
       triggers: [lab-deployment]
     - recipients: [discord]
       triggers: [discord-sync]
-  # Do not flood Discord with every application's historical operation when
-  # this integration is first enabled. All subsequent sync attempts are covered.
+  # The cutoff excludes sync attempts from before Discord notifications began.
   trigger.discord-sync: |
     - when: >-
         app.status?.operationState?.startedAt != nil and

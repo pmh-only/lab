@@ -12,7 +12,7 @@ Before syncing:
    with a randomly generated `webhook.ghcr-secret` field. Allow the existing
    `image-updater` Vault role's policy to read
    `secret/data/argocd/image-updater-webhook`.
-2. Ensure `update.pmh.codes` resolves to the existing public edge. The gateway's
+2. Ensure `update.pmh.codes` resolves to the public edge. The gateway's
    wildcard certificate already covers this hostname.
 3. In the GitHub repository or organization that publishes the GHCR images, add
    a webhook using the URL above, content type `application/json`, the same
@@ -25,6 +25,6 @@ package publication delivery to verify it. Only images already managed by an
 
 The Vault secret is synced to `argocd-image-updater-webhook` in `argocd` and is
 required for controller startup. Secret rotation restarts the controller. Public
-TLS terminates at the existing edge; only the `envoy-gateway-system` namespace
-can reach the internal HTTP webhook port. The existing two-minute polling remains enabled as
-a fallback.
+TLS terminates at the public edge. Only the `envoy-gateway-system` namespace
+can reach the internal HTTP webhook port. Image Updater also polls every two
+minutes as a fallback.

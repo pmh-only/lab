@@ -6,7 +6,6 @@ resources:
   - ./deployment.yml
   - ./secret.yml
   - ./service.yml
-  # Fresh administrator password and API identity verified before publication.
   - ./ingress.yml
   - ./network-policy.yml
 configMapGenerator:

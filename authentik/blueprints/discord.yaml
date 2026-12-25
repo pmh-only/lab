@@ -148,7 +148,7 @@ entries:
       user_property_mappings:
         - !KeyOf discord-user-mapping
 
-  # Keep the native source button on every flow using this shared stage.
+  # Every flow that uses this stage offers Discord sign-in.
   - model: authentik_stages_identification.identificationstage
     state: present
     identifiers:

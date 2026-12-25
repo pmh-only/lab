@@ -5,7 +5,6 @@ resources:
   - ./deployment.yml
   - ./service.yml
   - ./pvc.yml
-  # Native OIDC/session/Docker/Discord and restart persistence verified privately.
   - ./ingress.yml
   - ./rbac.yml
   - ./secret.yml

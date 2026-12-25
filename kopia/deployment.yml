@@ -4,7 +4,7 @@ metadata:
   name: kopia
 spec:
   replicas: 1
-  # Keep the original single persistent server; never overlap PVC writers.
+  # Recreate prevents two Kopia pods from writing to the PVC at once.
   strategy:
     type: Recreate
   revisionHistoryLimit: 0

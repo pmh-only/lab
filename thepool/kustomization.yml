@@ -6,7 +6,6 @@ resources:
   - ./deployment.yml
   - ./service.yml
   - ./certificate.yml
-  # Native storage roundtrip/cleanup, OAuth guards and private TLS verified.
   - ./ingress.yml
 images:
   - name: ghcr.io/pmh-only/thepool

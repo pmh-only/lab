@@ -123,7 +123,7 @@ spec:
                       name: velero-ui
                       port: 3000
                       weight: 1
-        # Restore the original YAML's PVC filesystem backups.
+        # PVC backups use the node agent and file copies instead of snapshots.
         deployNodeAgent: true
         snapshotsEnabled: false
         upgradeCRDs: false
@@ -239,8 +239,8 @@ spec:
               key: AUTH_SECRET_PASSPHRASE
           policies:
             enabled: true
-            # OAuth authentication alone grants no API access in UI 0.11.
-            # Match the existing active internal Authentik administrator email.
+            # The OAuth login identifies the user; this policy grants API access
+            # to the Authentik administrator.
             value: |
               u,pmh_only@pmh.codes,manage,all
         env:

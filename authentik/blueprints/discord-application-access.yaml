@@ -12,8 +12,8 @@ entries:
         is_discord = request.user.sources.filter(slug="discord").exists() or request.user.all_groups().filter(name="discord").exists()
         return not is_discord or getattr(request.obj, "slug", None) in allowed_applications
 
-  # The AS console previously had an additional administrator-only policy.
-  # Keep its binding and non-Discord behavior, with the requested Discord exception.
+  # The console policy requires an authenticated, active internal account.
+  # Users outside the Discord source or group must also be superusers.
   - model: authentik_policies_expression.expressionpolicy
     identifiers:
       name: "lab bootstrap: as218822 console administrators only"
@@ -22,8 +22,8 @@ entries:
         is_discord = request.user.sources.filter(slug="discord").exists() or request.user.all_groups().filter(name="discord").exists()
         return request.user.is_authenticated and request.user.is_active and request.user.type == "internal" and (request.user.is_superuser or is_discord)
 
-  # These applications use ALL mode. Keep existing access bindings intact:
-  # passing this guard alone must never override another application's denial.
+  # With ALL mode, the allowlist and the application's other access policies
+  # must all pass.
   - model: authentik_policies.policybinding
     identifiers:
       target: !Find [authentik_core.application, [slug, go]]

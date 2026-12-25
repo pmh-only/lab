@@ -14,7 +14,7 @@ spec:
     - path: gateway
       repoURL: https://github.com/pmh-only/lab.git
       targetRevision: HEAD
-    # Keep existing route namespaces; the gateway Kustomization sets its own.
+    # These routes declare their own namespaces outside the gateway Kustomization.
     - path: gateway/routes
       repoURL: https://github.com/pmh-only/lab.git
       targetRevision: HEAD

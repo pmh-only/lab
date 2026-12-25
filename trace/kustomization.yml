@@ -6,7 +6,6 @@ resources:
   - ./secret.yml
   - ./service.yml
   - ./initialize-job.yml
-  # Native owner/session, scoped SQL and original tracking-ID checks verified.
   - ./ingress.yml
 configMapGenerator:
   - name: trace-bootstrap

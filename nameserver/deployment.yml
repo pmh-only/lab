@@ -6,7 +6,7 @@ metadata:
     # Roll the secondary first so the primary is not restarted simultaneously.
     argocd.argoproj.io/sync-wave: "2"
 spec:
-  # Keep the primary on its existing node-local PVC; do not move its DNSSEC keys.
+  # The primary's node-local PVC holds its DNSSEC keys.
   replicas: 1
   strategy:
     type: Recreate

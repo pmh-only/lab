@@ -22,7 +22,7 @@ spec:
           - $imageValues/image-updater/helm-values/otp.yml
         valuesObject:
           bitwarden:
-            # The Bitwarden service was explicitly retired by the owner.
+            # Bitwarden is retired in this cluster.
             enabled: false
 
           passkey:
@@ -33,7 +33,6 @@ spec:
             existingSecret: otp-inbox
 
           gatewayApi:
-            # Native locked snapshots, token/origin guards and WebAuthn checked.
             enabled: true
             annotations:
               argocd.argoproj.io/sync-wave: "1"
@@ -43,7 +42,7 @@ spec:
             hostnames:
               - otp.pmh.codes
             filters:
-              # Preserve the baseline Gateway; stream native SSE immediately.
+              # Disable proxy buffering for server-sent events.
               - type: ResponseHeaderModifier
                 responseHeaderModifier:
                   set:

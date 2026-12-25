@@ -5,26 +5,25 @@
 
 <img src="./docs/flashlight.svg" width="90px" align="right"/>
 
-**lab** is the Single source of truth repository contains Kubernetes resource manifest files for my Homelab GitOps environment powered by ArgoCD.
+This repository holds the Kubernetes configuration for my homelab, which serves
+[pmh.codes](https://pmh.codes), [pmh.so](https://pmh.so), and their subdomains.
 
-Covered domains include, but are not limited to, apex and subdomains of https://pmh.codes and https://pmh.so.
-
-An ArgoCD instance continuously monitors the apps folder, which contains manifest files that reference each application's manifest directory. When updates occur, these manifests trigger full resource synchronization. More information of this pattern is [here: [App of Apps]](https://argo-cd.readthedocs.io/en/stable/operator-manual/cluster-bootstrapping/#app-of-apps-pattern-alternative)
-
-At the same time, the ArgoCD Image Updater ensures that container images always stay up to date with the latest versions.
+Argo CD watches [`apps/`](apps/) for application definitions. Each application
+points to its manifests or Helm chart, following the
+[app-of-apps pattern](https://argo-cd.readthedocs.io/en/stable/operator-manual/cluster-bootstrapping/#app-of-apps-pattern-alternative).
+Image Updater tracks selected container images and commits updates back to Git.
 
 ## Contents
-This repository defines many components of Kubernetes cluster such as:
-* Public Domain Name Server / Private Resolver (Technitium DNS Server)
-* HTTP Routings/Rewrites (Customized DaemonSet Gateway, Envoy Gateway)
-* TLS Certificate Management/Ordering (cert-manager)
-* Static Website Serving (RustFS)
-* SQL/No-SQL Databases (MySQL, PostgreSQL, MongoDB, Redis)
-* Observabilities (Grafana, Prometheus, Thanos)
-* Public Gateway / Internal Connector of my Tailscale Network
-* Secrets Management (HashiCorp Vault and Vault Secrets Operator)
-* Volume and Cluster Backup Schedule (Velero, Kopia)
-* and Actual Service Components.
+
+* Public DNS and private resolution: Technitium DNS Server
+* HTTP routing and rewrites: the custom gateway and Envoy Gateway
+* TLS certificates: cert-manager
+* Static sites: RustFS
+* Databases: MySQL, PostgreSQL, MongoDB, and Redis
+* Monitoring: Grafana, Prometheus, and Thanos
+* Tailscale gateway and internal connector
+* Secrets: HashiCorp Vault and Vault Secrets Operator
+* Volume and cluster backups: Velero and Kopia
 
 ## Sync Status
 <!-- SYNC_TABLE_START -->
@@ -240,4 +239,4 @@ This repository defines many components of Kubernetes cluster such as:
 ## Rights
 &copy; 2024-2026. Minhyeok Park <pmh_only@pmh.codes>. MIT Licensed.
 
-This repository contains some of contents from previous repository: [pmh-only/composes](https://github.com/pmh-only/composes).
+Some of the configuration came from my previous repository, [pmh-only/composes](https://github.com/pmh-only/composes).

@@ -1,5 +1,4 @@
-# Existing compatibility-reviewed updaters, now owned by the image-updater app.
-# Explicitly enabled running apps are also in deployed.yml and helm.yml.
+# These updaters track image digests and write them to each app's Kustomization.
 apiVersion: argocd-image-updater.argoproj.io/v1alpha1
 kind: ImageUpdater
 metadata:

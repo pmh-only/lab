@@ -4,7 +4,6 @@ namespace: seafile
 resources:
   - ./deployment.yml
   - ./service.yml
-  # Native admin/OAuth/file I/O and SeaDoc/notification dependencies verified.
   - ./ingress.yml
   - ./secret.yml
   - ./dependencies.yml

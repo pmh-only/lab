@@ -1,6 +1,5 @@
-# Enabled Git/Kustomize apps track the newest stable version across major releases.
-# Mutable channels keep digest tracking; versioned variants keep their image flavor.
-# Paused Welplan workloads are deliberately absent.
+# Each image has its own update strategy and tag rules, with changes written
+# back to the application's Kustomization. Welplan workloads are paused.
 apiVersion: v1
 kind: List
 items:

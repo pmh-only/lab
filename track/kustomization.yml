@@ -6,7 +6,6 @@ resources:
   - ./deployment.yml
   - ./service.yml
   - ./pvc.yml
-  # Private owner/API/worker/PostGIS/geocoding/OIDC checks verified.
   - ./ingress.yml
   - ./initialize-job.yml
 configMapGenerator:
