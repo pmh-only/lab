@@ -17,4 +17,4 @@ images:
     newTag: 29.10.2-dind
   - name: ghcr.io/pmh-only/solver
     newTag: latest
-    digest: sha256:0b6424c073aec7f4684a426e3eacf5abc4ec1bcebf7b3cc1e6befeb0459207ff
+    digest: sha256:290e512b515fca553b27a3d1271f89bf6ff7acd8239d6a0d470b6dbdd17e7994
