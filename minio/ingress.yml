@@ -46,6 +46,9 @@ spec:
             type: PathPrefix
             value: /community-html
       filters:
+        - type: URLRewrite
+          urlRewrite:
+            hostname: discordtest.s3.pmh.codes
         - type: ResponseHeaderModifier
           responseHeaderModifier:
             set:
