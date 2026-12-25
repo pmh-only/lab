@@ -173,6 +173,7 @@ data:
         bgp.pmh.codes        "";
         names.pmh.codes      "";
         welplan.pmh.codes    "";
+        discord-html.s3.pmh.codes "";
       }
 
       map $tracking_site_id $tracking_script {
