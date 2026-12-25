@@ -14,4 +14,4 @@ images:
     digest: sha256:7f52f6bcb93ed9296ae86e19119dcab7dabb5057f9f31c7e126d35a4d698cb1d
   - name: ghcr.io/pmh-only/mail-worker
     newTag: latest
-    digest: sha256:742f30893a845b9b4c254592fca2bb6732ef0432f02a7c9913767c10e283acc5
+    digest: sha256:ac72f108ce1d7fa2cbe76728cc0a52d628a4444b0f675c9c910c62cc68144191
