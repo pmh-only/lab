@@ -30,6 +30,19 @@ spec:
             - >-
               SecAction "id:900200,phase:1,pass,t:none,nolog,
               setvar:'tx.allowed_methods=GET HEAD POST OPTIONS PUT PATCH DELETE'"
+            # Seafile sends Content-Range with resumable uploads and replacements.
+            - >-
+              SecRule SERVER_NAME "@streq drive.pmh.codes"
+              "id:100100,phase:1,pass,nolog,t:none,t:lowercase,chain"
+            - SecRule REQUEST_METHOD "@streq POST" "t:none,chain"
+            - >-
+              SecRule REQUEST_FILENAME "@rx ^/seafhttp/(upload|update)-(aj|api)/[A-Za-z0-9_-]+$"
+              "t:none,chain,ctl:ruleRemoveTargetById=920450;REQUEST_HEADERS_NAMES:content-range"
+            # On those endpoints, also allow the web client's exact legacy Accept value.
+            - SecRule &REQUEST_HEADERS:Accept "@eq 1" "t:none,chain"
+            - >-
+              SecRule REQUEST_HEADERS:Accept "@streq application/json; text/javascript, */*; q=0.01"
+              "t:none,ctl:ruleRemoveTargetById=920600;REQUEST_HEADERS:accept"
             - Include @owasp_crs/*.conf
             # Let upstreams validate media types for uploads and API requests.
             - SecRuleRemoveById 920420
