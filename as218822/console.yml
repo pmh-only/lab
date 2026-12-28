@@ -29,6 +29,19 @@ roleRef:
   kind: Role
   name: console-tunnel-state
 ---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: peering-sessions
+  namespace: as218822
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -36,6 +49,8 @@ metadata:
   namespace: as218822
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   revisionHistoryLimit: 1
   selector:
     matchLabels:
@@ -46,7 +61,12 @@ spec:
         app: console
     spec:
       serviceAccountName: console
+      volumes:
+        - name: peering-sessions
+          persistentVolumeClaim:
+            claimName: peering-sessions
       securityContext:
+        fsGroup: 1000
         runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000
@@ -56,6 +76,9 @@ spec:
         - name: console
           image: ghcr.io/pmh-only/as218822-console:latest
           imagePullPolicy: Always
+          volumeMounts:
+            - name: peering-sessions
+              mountPath: /var/lib/peering
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -91,6 +114,23 @@ spec:
               value: as218822_roles
             - name: OIDC_SCOPES
               value: openid profile email as218822
+            - name: PEERING_DATABASE
+              value: /var/lib/peering/sessions.sqlite
+            - name: PEERINGDB_CLIENT_ID
+              valueFrom:
+                secretKeyRef: {name: console-oidc, key: PEERINGDB_CLIENT_ID, optional: true}
+            - name: PEERINGDB_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef: {name: console-oidc, key: PEERINGDB_CLIENT_SECRET, optional: true}
+            - name: PEERING_GRE_GATEWAY_TOKEN
+              valueFrom:
+                secretKeyRef: {name: console-oidc, key: PEERING_GRE_GATEWAY_TOKEN, optional: true}
+            - name: PEERING_AMSTERDAM_TOKEN
+              valueFrom:
+                secretKeyRef: {name: console-oidc, key: PEERING_AMSTERDAM_TOKEN, optional: true}
+            - name: PEERING_SWITZERLAND_TOKEN
+              valueFrom:
+                secretKeyRef: {name: console-oidc, key: PEERING_SWITZERLAND_TOKEN, optional: true}
             - name: WIREGUARD_ENDPOINT
               value: 168.110.121.95:51820
             - name: WIREGUARD_PUBLIC_KEY

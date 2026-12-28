@@ -88,6 +88,9 @@ spec:
                   key: WG_PORTAL_PRIVATE_KEY
             - name: WIREGUARD_PEER_CONFIG
               value: /run/tunnel-state/peers.conf
+            - name: PEERING_ROUTER_TOKEN
+              valueFrom:
+                secretKeyRef: {name: console-oidc, key: PEERING_GRE_GATEWAY_TOKEN, optional: true}
           resources:
             requests:
               cpu: 100m
