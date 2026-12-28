@@ -9,3 +9,10 @@ $TTL 300
 @                              IN A     138.2.112.39
 @                              IN A     168.107.39.218
 @                              IN AAAA  2a06:9801:ff0::
+
+; The core's public loopback follows the router across Kubernetes nodes.
+core                           IN AAAA  2a06:9801:ff0::
+gre-gateway                    IN A     168.110.121.95
+gre-gateway                    IN AAAA  2a06:9801:ff0:200::1
+amsterdam                      IN A     167.104.55.129
+switzerland                    IN A     185.44.82.152

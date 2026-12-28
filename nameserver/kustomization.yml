@@ -26,6 +26,7 @@ configMapGenerator:
       - zones/pmh.so.zone
       - zones/not.ai.kr.zone
       - zones/as218822.net.zone
+      - zones/f.f.0.1.0.8.9.6.0.a.2.ip6.arpa.zone
       - configuration/records.py
       - configuration/ech.json
 images:

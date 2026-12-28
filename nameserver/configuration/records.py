@@ -7,13 +7,13 @@ import struct
 
 
 FIELDS = {
-    "A": ("ipAddress",), "AAAA": ("ipAddress",), "CNAME": ("cname",),
+    "A": ("ipAddress",), "AAAA": ("ipAddress",), "CNAME": ("cname",), "PTR": ("ptrName",),
     "MX": ("preference", "exchange"), "SRV": ("priority", "weight", "port", "target"),
     "TXT": ("characterStringsBase64",),
     "CAA": ("flags", "tag", "value"),
     "HTTPS": ("svcPriority", "svcTargetName", "svcParams"),
 }
-DOMAIN_FIELDS = {"cname", "exchange", "target", "svcTargetName"}
+DOMAIN_FIELDS = {"cname", "ptrName", "exchange", "target", "svcTargetName"}
 WEB_TYPES = {"A", "AAAA", "CNAME", "ANAME", "APP", "HTTPS", "SVCB"}
 DNSSEC_TYPES = {"RRSIG", "NSEC", "NSEC3", "NSEC3PARAM", "DNSKEY", "CDS", "CDNSKEY"}
 
@@ -212,6 +212,7 @@ def reconcile_ech(client, desired, imported, allowed_zones):
     for zone in imported["zones"]:
         records = zone["records"]
         owners = {r["name"] for r in records if r["type"] == "A" and r["data"]["ipAddress"] in addresses}
+        owners.difference_update(desired.get("excludedOwners", []))
         # Never advertise the Gateway's ECH config at a mixed/foreign address.
         for owner in owners:
             if any(r["name"] == owner and r["type"] == "A" and r["data"]["ipAddress"] not in addresses for r in records):

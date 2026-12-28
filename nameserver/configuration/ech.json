@@ -1,4 +1,5 @@
 {
   "gatewayIPv4": ["168.110.121.95", "138.2.112.39", "168.107.39.218"],
+  "excludedOwners": ["gre-gateway.as218822.net"],
   "echConfigList": "AED+DQA8GAAgACDIF85WgQBGjwK+wkBiN1SsIOZE/Vs6w9+Fkaet6r4KDgAIAAEAAQABAAMACXBtaC5jb2RlcwAA"
 }

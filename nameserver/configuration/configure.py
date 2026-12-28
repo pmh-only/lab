@@ -111,11 +111,19 @@ def reconcile_dns01(client, desired):
         raise RuntimeError("DNS01 service account belongs to an unexpected privileged group")
     # Global list access only: no new-zone creation, zone deletion, or ACL edits.
     grant_user(client, "admin/permissions/get", "admin/permissions/set", {"section": "Zones"}, username, False, False)
-    zones = {zone["name"].rstrip(".").lower(): zone for zone in client.post("zones/list")["response"]["zones"]}
-    catalogs = desired.get("zoneCatalogs", {})
-    if set(catalogs) - set(desired["zones"]):
-        raise RuntimeError("Catalog assignment must name an explicitly declared zone")
+    ensure_primary_zones(client, desired["zones"], desired.get("zoneCatalogs", {}))
     for name in desired["zones"]:
+        # Zone delete permission is needed to remove TXT records. Global zone
+        # delete remains denied, so the account cannot delete entire zones.
+        grant_user(client, "zones/permissions/get", "zones/permissions/set", {"zone": name}, username, True, True)
+    print(f"DNS01 service account restricted to {len(desired['zones'])} declared zones; other users and groups preserved")
+
+
+def ensure_primary_zones(client, names, catalogs):
+    zones = {zone["name"].rstrip(".").lower(): zone for zone in client.post("zones/list")["response"]["zones"]}
+    if set(catalogs) - set(names):
+        raise RuntimeError("Catalog assignment must name an explicitly declared zone")
+    for name in names:
         catalog = catalogs.get(name)
         if catalog:
             owner = zones.get(catalog)
@@ -130,10 +138,6 @@ def reconcile_dns01(client, desired):
             options = client.post("zones/options/get", {"zone": name})["response"]
             if options.get("catalog") != catalog:
                 raise RuntimeError("Zone catalog differs; refusing to reassign existing data")
-        # Zone delete permission is needed to remove TXT records. Global zone
-        # delete remains denied, so the account cannot delete entire zones.
-        grant_user(client, "zones/permissions/get", "zones/permissions/set", {"zone": name}, username, True, True)
-    print(f"DNS01 service account restricted to {len(desired['zones'])} declared zones; other users and groups preserved")
 
 
 def ensure_record_set(client, zone, name, record_type, field, expected, ttl):
@@ -177,7 +181,7 @@ def reconcile_authoritative(client, zones, desired):
         state = client.post("zones/dnssec/viewDS", {"zone": zone})["response"]
         if not state["dnssecStatus"].startswith("Signed") or not state.get("dsRecords"):
             raise RuntimeError(f"DNSSEC signing verification failed for {zone}")
-    print(f"Authoritative NS/A records and DNSSEC prepared for {len(zones)} private zones; external delegation unchanged")
+    print(f"Authoritative NS/A records and DNSSEC prepared for {len(zones)} zones; external delegation unchanged")
 
 
 def configure(client, desired, password, dns01=None, authoritative=None, after_configure=None, imported=None):
@@ -188,13 +192,23 @@ def configure(client, desired, password, dns01=None, authoritative=None, after_c
     try:
         reconcile(client, desired)
         if dns01:
+            # Reverse zones replicate and sign normally, without granting the
+            # certificate issuer access to their PTR records.
+            reverse = (authoritative or {}).get("reverseZoneCatalogs", {})
+            if set(reverse) & set(dns01["zones"]) or any(
+                not name.endswith(".ip6.arpa") or not catalog for name, catalog in reverse.items()
+            ):
+                raise RuntimeError("Reverse zones require a catalog and must be outside the DNS01 allowlist")
+            zones = [*dns01["zones"], *reverse]
             reconcile_dns01(client, dns01)
+            if reverse:
+                ensure_primary_zones(client, reverse.keys(), reverse)
             if authoritative:
-                reconcile_authoritative(client, dns01["zones"], authoritative)
+                reconcile_authoritative(client, zones, authoritative)
             if imported:
                 from records import reconcile as reconcile_records
 
-                reconcile_records(client, imported, dns01["zones"])
+                reconcile_records(client, imported, zones)
         if after_configure:
             after_configure(client)
     finally:
@@ -209,7 +223,9 @@ def main():
     from zonefiles import load_declaration
 
     dns01 = json.loads(Path("/configuration/dns01.json").read_text())
-    imported = load_declaration("/configuration", allowed_zones=dns01["zones"])
+    authoritative = json.loads(Path("/configuration/authoritative.json").read_text())
+    zones = [*dns01["zones"], *authoritative.get("reverseZoneCatalogs", {})]
+    imported = load_declaration("/configuration", allowed_zones=zones)
     client = Client(
         "https://nameserver.nameserver.svc.cluster.local:53443",
         Path("/run/secrets/nameserver-ca/tls.crt").read_text(),
@@ -219,10 +235,10 @@ def main():
         json.loads(Path("/configuration/settings.json").read_text()),
         Path("/run/secrets/nameserver-admin/password").read_text(),
         dns01,
-        json.loads(Path("/configuration/authoritative.json").read_text()),
+        authoritative,
         imported=imported,
         after_configure=lambda client: reconcile_ech(
-            client, json.loads(Path("/configuration/ech.json").read_text()), imported, dns01["zones"],
+            client, json.loads(Path("/configuration/ech.json").read_text()), imported, zones,
         ),
     )
 

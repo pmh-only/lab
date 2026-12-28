@@ -5,6 +5,9 @@
     {"name": "ns3.pmh.codes", "node": "pmhoci3", "publicIPv4": "168.107.39.218"}
   ],
   "ttl": 3600,
+  "reverseZoneCatalogs": {
+    "f.f.0.1.0.8.9.6.0.a.2.ip6.arpa": "cluster-catalog.pmh.codes"
+  },
   "dnssec": {
     "algorithm": "ECDSA",
     "curve": "P256",

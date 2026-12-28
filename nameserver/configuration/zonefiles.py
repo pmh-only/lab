@@ -28,6 +28,8 @@ def read_records(path, origin):
             raise RuntimeError(f"Zone file owner {owner} is outside {origin}")
         for rrset in node.rdatasets:
             kind = dns.rdatatype.to_text(rrset.rdtype)
+            if (kind == "PTR") != origin.endswith(".ip6.arpa"):
+                raise RuntimeError(f"Only PTR records belong in IPv6 reverse zones: {owner}")
             if not 1 <= rrset.ttl <= 2147483647:
                 raise RuntimeError(f"Invalid TTL in {Path(path).name}")
             for rdata in rrset:
@@ -35,6 +37,8 @@ def read_records(path, origin):
                     data = {"ipAddress": rdata.address}
                 elif kind == "CNAME":
                     data = {"cname": rdata.target.to_text()}
+                elif kind == "PTR":
+                    data = {"ptrName": rdata.target.to_text()}
                 elif kind == "MX":
                     data = {"preference": rdata.preference, "exchange": rdata.exchange.to_text()}
                 elif kind == "SRV":
@@ -61,6 +65,8 @@ def load_declaration(configuration, zone_directory=None, allowed_zones=None):
     zone_directory = Path(zone_directory) if zone_directory is not None else configuration
     if allowed_zones is None:
         allowed_zones = json.loads((configuration / "dns01.json").read_text())["zones"]
+        authority = json.loads((configuration / "authoritative.json").read_text())
+        allowed_zones.extend(authority.get("reverseZoneCatalogs", {}))
     declaration = json.loads((configuration / "zones.json").read_text())
     seen = set()
     for zone in declaration["zones"]:

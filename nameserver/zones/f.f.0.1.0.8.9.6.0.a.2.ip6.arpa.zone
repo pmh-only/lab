@@ -1,0 +1,6 @@
+; 2a06:9801:ff0::/44. SOA, NS and DNSSEC are managed by Technitium.
+$ORIGIN f.f.0.1.0.8.9.6.0.a.2.ip6.arpa.
+$TTL 300
+
+0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0 IN PTR core.as218822.net.
+1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.2.0.0 IN PTR gre-gateway.as218822.net.
