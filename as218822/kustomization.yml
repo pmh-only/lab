@@ -35,7 +35,7 @@ images:
     digest: sha256:1a790e9ed72b3d86b22001a707e4e2e389f31342fd35571c46e4af35980bc64a
   - name: ghcr.io/pmh-only/as218822-console
     newTag: latest
-    digest: sha256:800e59a4c08d7165e4ac6dd62653edae0d53a50ccd4a8568f90f7657e124c45f
+    digest: sha256:c3db299fcee2e96fafeec5401e1b125aa78d87fc1b5dd58c4892a027ed7babbe
   - name: ghcr.io/pmh-only/as218822-website
     newTag: latest
     digest: sha256:2abdeed19c0d3341fd0ad22cc6e53ff1a0e90babb41414a7bb7ce7c4f92cae4d
