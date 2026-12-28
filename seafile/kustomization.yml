@@ -21,7 +21,7 @@ configMapGenerator:
 images:
   - name: ghcr.io/pmh-only/lab-seafile
     newTag: latest
-    digest: sha256:f52026a327478428b82dbdf36254d1c853d74a0114f2f534d59d697d6521ba35
+    digest: sha256:1ff5b85e1b6235b8427a7f188f2fb01e864f761cd1548c03e126de3bc25a28d9
   - name: seafileltd/sdoc-server
     newTag: 3.0.12
   - name: seafileltd/notification-server
