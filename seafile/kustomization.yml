@@ -23,9 +23,9 @@ images:
     newTag: latest
     digest: sha256:f52026a327478428b82dbdf36254d1c853d74a0114f2f534d59d697d6521ba35
   - name: seafileltd/sdoc-server
-    newTag: 3.0.11
+    newTag: 3.0.12
   - name: seafileltd/notification-server
-    newTag: 14.0.12
+    newTag: 14.0.13
   - name: memcached
     newTag: 1.6.47-alpine
   - name: elasticsearch
