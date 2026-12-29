@@ -191,6 +191,22 @@ spec:
     - bgp.pmh.codes
   rules:
     - matches:
+        - method: POST
+          path:
+            type: Exact
+            value: /api/query
+          headers:
+            - name: Origin
+              value: https://bgp.pmh.codes
+      filters:
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            # The gateway checks the console origin. Keep sessions off the router.
+            remove: [Origin, Cookie, Authorization]
+      backendRefs:
+        - name: looking-glass
+          port: 8080
+    - matches:
         - path:
             type: PathPrefix
             value: /
