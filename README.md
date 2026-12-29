@@ -79,10 +79,6 @@ Image Updater tracks selected container images and commits updates back to Git.
   </tr>
   
   <tr>
-  <td><img src="https://argo.pmh.codes/api/badge?name=dev&revision=false&showAppName=true" width="200px" /><br /></td>
-  
-  
-  
   <td><img src="https://argo.pmh.codes/api/badge?name=envoy-gateway&revision=false&showAppName=true" width="200px" /><br /></td>
   
   
