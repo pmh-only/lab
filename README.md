@@ -88,13 +88,13 @@ Image Updater tracks selected container images and commits updates back to Git.
   
   
   <td><img src="https://argo.pmh.codes/api/badge?name=go&revision=false&showAppName=true" width="200px" /><br /></td>
+  
+  
+  
+  <td><img src="https://argo.pmh.codes/api/badge?name=guessaiword&revision=false&showAppName=true" width="200px" /><br /></td>
   </tr>
   
   <tr>
-  <td><img src="https://argo.pmh.codes/api/badge?name=guessaiword&revision=false&showAppName=true" width="200px" /><br /></td>
-  
-  
-  
   <td><img src="https://argo.pmh.codes/api/badge?name=heartbeat&revision=false&showAppName=true" width="200px" /><br /></td>
   
   
@@ -104,13 +104,13 @@ Image Updater tracks selected container images and commits updates back to Git.
   
   
   <td><img src="https://argo.pmh.codes/api/badge?name=image-updater&revision=false&showAppName=true" width="200px" /><br /></td>
+  
+  
+  
+  <td><img src="https://argo.pmh.codes/api/badge?name=immich&revision=false&showAppName=true" width="200px" /><br /></td>
   </tr>
   
   <tr>
-  <td><img src="https://argo.pmh.codes/api/badge?name=immich&revision=false&showAppName=true" width="200px" /><br /></td>
-  
-  
-  
   <td><img src="https://argo.pmh.codes/api/badge?name=indexgen&revision=false&showAppName=true" width="200px" /><br /></td>
   
   
@@ -120,13 +120,13 @@ Image Updater tracks selected container images and commits updates back to Git.
   
   
   <td><img src="https://argo.pmh.codes/api/badge?name=keysboard&revision=false&showAppName=true" width="200px" /><br /></td>
+  
+  
+  
+  <td><img src="https://argo.pmh.codes/api/badge?name=kopia&revision=false&showAppName=true" width="200px" /><br /></td>
   </tr>
   
   <tr>
-  <td><img src="https://argo.pmh.codes/api/badge?name=kopia&revision=false&showAppName=true" width="200px" /><br /></td>
-  
-  
-  
   <td><img src="https://argo.pmh.codes/api/badge?name=mail&revision=false&showAppName=true" width="200px" /><br /></td>
   
   
@@ -136,13 +136,13 @@ Image Updater tracks selected container images and commits updates back to Git.
   
   
   <td><img src="https://argo.pmh.codes/api/badge?name=minio&revision=false&showAppName=true" width="200px" /><br /></td>
+  
+  
+  
+  <td><img src="https://argo.pmh.codes/api/badge?name=monitoring&revision=false&showAppName=true" width="200px" /><br /></td>
   </tr>
   
   <tr>
-  <td><img src="https://argo.pmh.codes/api/badge?name=monitoring&revision=false&showAppName=true" width="200px" /><br /></td>
-  
-  
-  
   <td><img src="https://argo.pmh.codes/api/badge?name=nameserver&revision=false&showAppName=true" width="200px" /><br /></td>
   
   
@@ -152,13 +152,13 @@ Image Updater tracks selected container images and commits updates back to Git.
   
   
   <td><img src="https://argo.pmh.codes/api/badge?name=office&revision=false&showAppName=true" width="200px" /><br /></td>
+  
+  
+  
+  <td><img src="https://argo.pmh.codes/api/badge?name=otp&revision=false&showAppName=true" width="200px" /><br /></td>
   </tr>
   
   <tr>
-  <td><img src="https://argo.pmh.codes/api/badge?name=otp&revision=false&showAppName=true" width="200px" /><br /></td>
-  
-  
-  
   <td><img src="https://argo.pmh.codes/api/badge?name=pdf&revision=false&showAppName=true" width="200px" /><br /></td>
   
   
@@ -168,13 +168,13 @@ Image Updater tracks selected container images and commits updates back to Git.
   
   
   <td><img src="https://argo.pmh.codes/api/badge?name=seafile&revision=false&showAppName=true" width="200px" /><br /></td>
+  
+  
+  
+  <td><img src="https://argo.pmh.codes/api/badge?name=solver&revision=false&showAppName=true" width="200px" /><br /></td>
   </tr>
   
   <tr>
-  <td><img src="https://argo.pmh.codes/api/badge?name=solver&revision=false&showAppName=true" width="200px" /><br /></td>
-  
-  
-  
   <td><img src="https://argo.pmh.codes/api/badge?name=speed&revision=false&showAppName=true" width="200px" /><br /></td>
   
   
@@ -184,13 +184,13 @@ Image Updater tracks selected container images and commits updates back to Git.
   
   
   <td><img src="https://argo.pmh.codes/api/badge?name=stmt&revision=false&showAppName=true" width="200px" /><br /></td>
+  
+  
+  
+  <td><img src="https://argo.pmh.codes/api/badge?name=tailscale&revision=false&showAppName=true" width="200px" /><br /></td>
   </tr>
   
   <tr>
-  <td><img src="https://argo.pmh.codes/api/badge?name=tailscale&revision=false&showAppName=true" width="200px" /><br /></td>
-  
-  
-  
   <td><img src="https://argo.pmh.codes/api/badge?name=thepool&revision=false&showAppName=true" width="200px" /><br /></td>
   
   
@@ -200,13 +200,13 @@ Image Updater tracks selected container images and commits updates back to Git.
   
   
   <td><img src="https://argo.pmh.codes/api/badge?name=track&revision=false&showAppName=true" width="200px" /><br /></td>
+  
+  
+  
+  <td><img src="https://argo.pmh.codes/api/badge?name=traffic&revision=false&showAppName=true" width="200px" /><br /></td>
   </tr>
   
   <tr>
-  <td><img src="https://argo.pmh.codes/api/badge?name=traffic&revision=false&showAppName=true" width="200px" /><br /></td>
-  
-  
-  
   <td><img src="https://argo.pmh.codes/api/badge?name=vault&revision=false&showAppName=true" width="200px" /><br /></td>
   
   
@@ -216,13 +216,13 @@ Image Updater tracks selected container images and commits updates back to Git.
   
   
   <td><img src="https://argo.pmh.codes/api/badge?name=velero&revision=false&showAppName=true" width="200px" /><br /></td>
+  
+  
+  
+  <td><img src="https://argo.pmh.codes/api/badge?name=velero-ui&revision=false&showAppName=true" width="200px" /><br /></td>
   </tr>
   
   <tr>
-  <td><img src="https://argo.pmh.codes/api/badge?name=velero-ui&revision=false&showAppName=true" width="200px" /><br /></td>
-  
-  
-  
   <td><img src="https://argo.pmh.codes/api/badge?name=visualized&revision=false&showAppName=true" width="200px" /><br /></td>
   
   
