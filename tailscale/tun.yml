@@ -1,0 +1,99 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: tun-device-plugin
+  annotations:
+    argocd.argoproj.io/sync-wave: "-3"
+spec:
+  selector:
+    matchLabels:
+      app: tun-device-plugin
+  template:
+    metadata:
+      labels:
+        app: tun-device-plugin
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: plugin
+          image: squat/generic-device-plugin:58f5842@sha256:53898d86f5924e28739db357e2bfb08c48556cb2a52da1bf43d3a3d0c7b4ca48
+          args:
+            - --domain=devic.es
+            - --listen=127.0.0.1:8080
+            - --device
+            - |
+              name: tun
+              groups:
+                - count: 16
+                  paths:
+                    - path: /dev/net/tun
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+            seccompProfile: {type: RuntimeDefault}
+          volumeMounts:
+            - name: plugins
+              mountPath: /var/lib/kubelet/device-plugins
+            - name: net
+              mountPath: /dev/net
+              readOnly: true
+      volumes:
+        - name: plugins
+          hostPath:
+            path: /var/lib/kubelet/device-plugins
+            type: Directory
+        - name: net
+          hostPath:
+            path: /dev/net
+            type: Directory
+---
+# A Ready plugin pod alone doesn't prove kubelet can allocate a device.
+# Keep the existing proxies untouched until allocation succeeds.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: check-tun-allocation
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  activeDeadlineSeconds: 300
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      containers:
+        - name: check
+          image: ghcr.io/pmh-only/busybox:latest@sha256:31b7557d6d9e8a5402733d26b0a2e025cc080b7cc9da87f7c3303f735363f650
+          command: [sh, -ec, "test -c /dev/net/tun && exec 3<>/dev/net/tun"]
+          resources:
+            limits:
+              devic.es/tun: "1"
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+            seccompProfile: {type: RuntimeDefault}
+---
+apiVersion: tailscale.com/v1alpha1
+kind: ProxyClass
+metadata:
+  name: lab-tun
+spec:
+  statefulSet:
+    pod:
+      # The operator's short-lived sysctler still needs writable /proc/sys.
+      tailscaleContainer:
+        resources:
+          limits:
+            devic.es/tun: "1"
+        securityContext:
+          privileged: false
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
+            add: [NET_ADMIN, NET_RAW]
+          seccompProfile: {type: RuntimeDefault}

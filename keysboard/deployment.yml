@@ -14,8 +14,13 @@ spec:
       labels:
         app: keysboard
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: keysboard
+          securityContext:
+            allowPrivilegeEscalation: false
+            seccompProfile: {type: RuntimeDefault}
+            capabilities: {drop: [ALL]}
           image: ghcr.io/pmh-only/keysboard
           env:
             - name: ORIGIN

@@ -18,18 +18,27 @@ spec:
       serviceAccountName: prometheus-sa
       securityContext:
         fsGroup: 65534
+        seccompProfile: {type: RuntimeDefault}
       initContainers:
         - name: fix-permissions
           image: ghcr.io/pmh-only/busybox:latest@sha256:31b7557d6d9e8a5402733d26b0a2e025cc080b7cc9da87f7c3303f735363f650
           command: ["sh", "-ec", "chown 65534:65534 /prometheus"]
           securityContext:
             runAsUser: 0
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL], add: [CHOWN]}
           volumeMounts:
             - name: prometheus-pvc
               mountPath: /prometheus
       containers:
         - name: prometheus
           image: quay.io/prometheus/prometheus:latest
+          securityContext:
+            runAsUser: 65534
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
           args:
             - --config.file=/etc/prometheus/prometheus.yml
             - --storage.tsdb.path=/prometheus
@@ -50,6 +59,9 @@ spec:
           securityContext:
             runAsUser: 65534
             runAsGroup: 65534
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
           args:
             - sidecar
             - --http-address=0.0.0.0:10902

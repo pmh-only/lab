@@ -18,10 +18,17 @@ spec:
         app: aggregator
     spec:
       automountServiceAccountToken: false
+      securityContext:
+        seccompProfile: {type: RuntimeDefault}
+        fsGroup: 65534
       initContainers:
         - name: prepare-report-logs
           image: ghcr.io/pmh-only/busybox:latest
           command: [/bin/sh, /bootstrap/prepare-logs.sh]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL], add: [DAC_OVERRIDE, FOWNER, CHOWN]}
           volumeMounts:
             - name: preparation
               mountPath: /bootstrap
@@ -32,6 +39,9 @@ spec:
           image: cr.fluentbit.io/fluent/fluent-bit:latest
           command: [/fluent-bit/bin/fluent-bit]
           args: [-c, /bootstrap/backfill.conf]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL], add: [DAC_OVERRIDE]}
           volumeMounts:
             - name: preparation
               mountPath: /bootstrap
@@ -41,13 +51,21 @@ spec:
       containers:
         - name: goaccess
           image: ghcr.io/pmh-only/lab-goaccess:latest
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL], add: [NET_BIND_SERVICE]}
           args:
             - -p
             - /etc/conf/goaccess.conf
             - /logs/all.safe.log
           volumeMounts:
             - name: ds-logs
-              mountPath: /logs
+              mountPath: /logs/all.safe.log
+              subPath: all.safe.log
+              readOnly: true
             - name: ds-render
               mountPath: /render
             - name: fb-conf
@@ -61,6 +79,13 @@ spec:
 
         - name: servehtml
           image: ghcr.io/pmh-only/busybox:latest
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL], add: [NET_BIND_SERVICE]}
           command:
             - httpd
             - -f
@@ -69,6 +94,7 @@ spec:
           volumeMounts:
             - name: ds-render
               mountPath: /render
+              readOnly: true
           ports:
             - name: http
               containerPort: 80
@@ -78,6 +104,9 @@ spec:
 
         - name: fluent-bit
           image: cr.fluentbit.io/fluent/fluent-bit:latest
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL], add: [DAC_OVERRIDE]}
           ports:
             - containerPort: 24224
               name: forward

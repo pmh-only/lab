@@ -12,6 +12,11 @@ spec:
       labels:
         app: chatsolution
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: chatsolution
+          securityContext:
+            allowPrivilegeEscalation: false
+            seccompProfile: {type: RuntimeDefault}
+            capabilities: {drop: [NET_RAW, MKNOD, SETFCAP]}
           image: ghcr.io/pmh-only/chatsolution:latest

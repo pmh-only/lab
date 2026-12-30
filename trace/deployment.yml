@@ -22,6 +22,10 @@ spec:
       containers:
         - name: trace
           image: ghcr.io/pmh-only/lab-trace:latest
+          securityContext:
+            allowPrivilegeEscalation: false
+            seccompProfile: {type: RuntimeDefault}
+            capabilities: {drop: [ALL]}
           ports:
             - containerPort: 3001
           startupProbe:

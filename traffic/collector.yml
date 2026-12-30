@@ -16,6 +16,10 @@ spec:
       containers:
         - name: fluent-bit
           image: cr.fluentbit.io/fluent/fluent-bit:latest
+          securityContext:
+            allowPrivilegeEscalation: false
+            seccompProfile: {type: RuntimeDefault}
+            capabilities: {drop: [ALL], add: [DAC_READ_SEARCH]}
           volumeMounts:
             - name: varlog
               mountPath: /var/log

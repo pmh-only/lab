@@ -138,8 +138,13 @@ spec:
         nodeAgent:
           podSecurityContext:
             runAsUser: 0
+            seccompProfile:
+              type: RuntimeDefault
           containerSecurityContext:
             privileged: false
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [NET_RAW, NET_BIND_SERVICE]
         podSecurityContext:
           runAsNonRoot: false
           runAsUser: 0

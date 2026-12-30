@@ -16,6 +16,10 @@ spec:
       containers:
         - name: spotify-api
           image: ghcr.io/pmh-only/lab-spotify:latest
+          securityContext:
+            allowPrivilegeEscalation: false
+            seccompProfile: {type: RuntimeDefault}
+            capabilities: {drop: [ALL], add: [DAC_OVERRIDE]}
           startupProbe:
             tcpSocket:
               port: 8080
