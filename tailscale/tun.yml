@@ -16,7 +16,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: plugin
-          image: squat/generic-device-plugin:58f5842@sha256:53898d86f5924e28739db357e2bfb08c48556cb2a52da1bf43d3a3d0c7b4ca48
+          image: ghcr.io/squat/generic-device-plugin:58f5842@sha256:53898d86f5924e28739db357e2bfb08c48556cb2a52da1bf43d3a3d0c7b4ca48
           args:
             - --domain=devic.es
             - --listen=127.0.0.1:8080
