@@ -2,10 +2,7 @@ apiVersion: tailscale.com/v1alpha1
 kind: Connector
 metadata:
   name: cluster-connector
-  annotations:
-    argocd.argoproj.io/sync-wave: "1"
 spec:
-  proxyClass: lab-tun
   hostnamePrefix: cluster-connector
   subnetRouter:
     advertiseRoutes:
