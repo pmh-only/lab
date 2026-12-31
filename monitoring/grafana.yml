@@ -34,11 +34,18 @@ spec:
       annotations:
         pmh.codes/config-revision: "2026-10-23-dashboard-1"
     spec:
+      automountServiceAccountToken: false
       securityContext:
         fsGroup: 472
       containers:
         - name: grafana
           image: ghcr.io/pmh-only/grafana:latest
+          securityContext:
+            runAsUser: 472
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+            seccompProfile: {type: RuntimeDefault}
           env:
             - name: GF_SECURITY_ADMIN_PASSWORD
               valueFrom:

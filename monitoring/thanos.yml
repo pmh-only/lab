@@ -30,8 +30,15 @@ spec:
       labels:
         app: thanos-query
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: thanos-query
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1001
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+            seccompProfile: {type: RuntimeDefault}
           image: quay.io/thanos/thanos:main-2026-04-22-a1c5191
           args:
             - query
@@ -96,12 +103,18 @@ spec:
       labels:
         app: thanos-store
     spec:
+      automountServiceAccountToken: false
       securityContext:
         runAsUser: 65534
         runAsGroup: 65534
         fsGroup: 65534
       containers:
         - name: thanos-store
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+            seccompProfile: {type: RuntimeDefault}
           image: quay.io/thanos/thanos:main-2026-04-22-a1c5191
           args:
             - store
@@ -192,12 +205,18 @@ spec:
       labels:
         app: thanos-compactor
     spec:
+      automountServiceAccountToken: false
       securityContext:
         runAsUser: 65534
         runAsGroup: 65534
         fsGroup: 65534
       containers:
         - name: thanos-compactor
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+            seccompProfile: {type: RuntimeDefault}
           image: quay.io/thanos/thanos:main-2026-04-22-a1c5191
           args:
             - compact

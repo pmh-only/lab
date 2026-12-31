@@ -14,6 +14,7 @@ spec:
       labels:
         app: ne
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: ne
           image: quay.io/prometheus/node-exporter:latest
@@ -34,8 +35,6 @@ spec:
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
-              add:
-              - SYS_TIME
               drop:
               - ALL
             readOnlyRootFilesystem: true
@@ -58,6 +57,7 @@ spec:
           path: /
         name: root
       securityContext:
+        seccompProfile: {type: RuntimeDefault}
         runAsGroup: 65534
         runAsNonRoot: true
         runAsUser: 65534

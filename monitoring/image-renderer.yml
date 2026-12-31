@@ -15,6 +15,7 @@ spec:
       labels:
         app: image-renderer
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: image-renderer
           image: ghcr.io/pmh-only/grafana-image-renderer:latest
