@@ -1,0 +1,78 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicy
+metadata:
+  name: tailscale-tun.pmh.codes
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  failurePolicy: Fail
+  reinvocationPolicy: Never
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: tailscale
+    objectSelector:
+      matchLabels:
+        tailscale.com/managed: "true"
+        pmh.codes/tun: "true"
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE]
+        resources: [pods]
+  matchConditions:
+    - name: operator-proxy
+      expression: >-
+        object.metadata.ownerReferences.exists(o, o.kind == 'StatefulSet' &&
+          o.name.startsWith('ts-') && o.name == object.spec.serviceAccountName) &&
+        object.spec.containers.exists(c, c.name == 'tailscale' &&
+          c.image.startsWith('tailscale/tailscale:') && c.securityContext.privileged == false)
+  # ProxyClass has no volume fields. Expose only the TUN character device,
+  # as in as218822/bird.yml, without a plugin with kubelet socket access.
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: |
+          Object{
+            spec: Object.spec{
+              volumes: [Object.spec.volumes{
+                name: "tun",
+                hostPath: Object.spec.volumes.hostPath{
+                  path: "/dev/net/tun", type: "CharDevice"
+                }
+              }],
+              containers: [Object.spec.containers{
+                name: "tailscale",
+                volumeMounts: [Object.spec.containers.volumeMounts{
+                  name: "tun", mountPath: "/dev/net/tun"
+                }]
+              }]
+            }
+          }
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicyBinding
+metadata:
+  name: tailscale-tun.pmh.codes
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  policyName: tailscale-tun.pmh.codes
+---
+apiVersion: tailscale.com/v1alpha1
+kind: ProxyClass
+metadata:
+  name: lab-tun
+spec:
+  statefulSet:
+    pod:
+      labels:
+        pmh.codes/tun: "true"
+      tailscaleContainer:
+        securityContext:
+          privileged: false
+          allowPrivilegeEscalation: false
+          seccompProfile: {type: RuntimeDefault}
+          capabilities:
+            drop: [ALL]
+            add: [NET_ADMIN, NET_RAW]
