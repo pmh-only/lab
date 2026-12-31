@@ -51,6 +51,30 @@ spec:
               }]
             }
           }
+    # The kubelet sets forwarding in the pod network namespace before
+    # sysctler runs. Keep the operator's init container as a read-only check.
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: |
+          has(object.spec.securityContext) &&
+          has(object.spec.securityContext.sysctls) &&
+          object.spec.securityContext.sysctls.exists(s, s.name == "net.ipv4.ip_forward" && s.value == "1") &&
+          object.spec.securityContext.sysctls.exists(s, s.name == "net.ipv6.conf.all.forwarding" && s.value == "1") &&
+          has(object.spec.initContainers) &&
+          size(object.spec.initContainers) == 1 &&
+          object.spec.initContainers[0].name == "sysctler"
+          ? [
+              JSONPatch{op: "replace", path: "/spec/initContainers/0/args",
+                value: ["test \"$(cat /proc/sys/net/ipv4/ip_forward)\" = 1 && test \"$(cat /proc/sys/net/ipv6/conf/all/forwarding)\" = 1"]},
+              JSONPatch{op: "replace", path: "/spec/initContainers/0/securityContext",
+                value: Object.spec.initContainers.securityContext{
+                  privileged: false, allowPrivilegeEscalation: false,
+                  runAsNonRoot: true, runAsUser: 65534, readOnlyRootFilesystem: true,
+                  capabilities: Object.spec.initContainers.securityContext.capabilities{drop: ["ALL"]},
+                  seccompProfile: Object.spec.initContainers.securityContext.seccompProfile{type: "RuntimeDefault"}
+                }}
+            ]
+          : []
 ---
 apiVersion: admissionregistration.k8s.io/v1
 kind: MutatingAdmissionPolicyBinding
@@ -68,6 +92,21 @@ metadata:
 spec:
   statefulSet:
     pod:
+      # Only these nodes allow the two namespaced forwarding sysctls.
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values: [pmhoci2, pmhoci3]
+      securityContext:
+        sysctls:
+          - name: net.ipv4.ip_forward
+            value: "1"
+          - name: net.ipv6.conf.all.forwarding
+            value: "1"
       labels:
         pmh.codes/tun: "true"
       tailscaleContainer:
