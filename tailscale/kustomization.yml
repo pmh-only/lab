@@ -3,7 +3,6 @@ kind: Kustomization
 namespace: tailscale
 resources:
   - tun.yml
-  - canary.yml
   - secret.yml
   - connector.yml
   - raspberry.yml
