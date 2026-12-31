@@ -12,8 +12,15 @@ spec:
       labels:
         app: here
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: here
+          securityContext:
+            runAsUser: 1000
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL], add: [NET_BIND_SERVICE]}
+            seccompProfile: {type: RuntimeDefault}
           image: ghcr.io/pmh-only/here:latest
           env:
             - name: SSH_LISTEN_ADDR

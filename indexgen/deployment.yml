@@ -12,8 +12,15 @@ spec:
       labels:
         app: indexgen
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: indexgen
+          securityContext:
+            runAsUser: 1000
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+            seccompProfile: {type: RuntimeDefault}
           image: ghcr.io/pmh-only/indexgen:latest
           imagePullPolicy: Always
           env:

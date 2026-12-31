@@ -15,8 +15,13 @@ spec:
       labels:
         app: speed
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: speed
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [NET_RAW, MKNOD, SETFCAP]}
+            seccompProfile: {type: RuntimeDefault}
           image: ghcr.io/librespeed/speedtest:latest-alpine
           startupProbe:
             httpGet:

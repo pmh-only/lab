@@ -12,8 +12,15 @@ spec:
       labels:
         app: books-worker
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: worker
+          securityContext:
+            runAsUser: 1000
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+            seccompProfile: {type: RuntimeDefault}
           image: ghcr.io/documentlane/doclane-worker:latest
           env:
             - name: NODE_ENV

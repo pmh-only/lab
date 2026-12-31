@@ -12,8 +12,13 @@ spec:
       labels:
         app: stmt
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: stmt
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [NET_RAW, MKNOD, SETFCAP]}
+            seccompProfile: {type: RuntimeDefault}
           image: ghcr.io/pmh-only/stmt:latest
           env:
             - name: NODE_ENV

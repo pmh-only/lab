@@ -12,8 +12,15 @@ spec:
       labels:
         app: books-backend
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: backend
+          securityContext:
+            runAsUser: 1000
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+            seccompProfile: {type: RuntimeDefault}
           image: ghcr.io/documentlane/doclane-backend:latest
           startupProbe:
             tcpSocket:

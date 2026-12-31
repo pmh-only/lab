@@ -12,8 +12,13 @@ spec:
       labels:
         app: go
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: go
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [NET_RAW, MKNOD, SETFCAP]}
+            seccompProfile: {type: RuntimeDefault}
           image: ghcr.io/pmh-only/go:latest
           env:
             - name: UI_HOST

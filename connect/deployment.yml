@@ -14,8 +14,15 @@ spec:
       labels:
         app: connect
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: connect
+          securityContext:
+            runAsUser: 65532
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+            seccompProfile: {type: RuntimeDefault}
           image: ghcr.io/pmh-only/connect:latest
           ports:
             - containerPort: 8080

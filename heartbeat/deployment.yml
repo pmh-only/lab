@@ -12,8 +12,15 @@ spec:
       labels:
         app: heartbeat
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: heartbeat
+          securityContext:
+            runAsUser: 1000
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+            seccompProfile: {type: RuntimeDefault}
           image: ghcr.io/pmh-only/heartbeat:latest
           env:
             - name: DATABASE_URL

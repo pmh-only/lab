@@ -12,8 +12,15 @@ spec:
       labels:
         app: books-frontend
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: frontend
+          securityContext:
+            runAsUser: 1000
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+            seccompProfile: {type: RuntimeDefault}
           image: ghcr.io/documentlane/doclane-frontend:latest
           readinessProbe:
             httpGet:
