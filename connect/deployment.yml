@@ -34,7 +34,8 @@ spec:
             httpGet:
               path: /healthz
               port: 8080
-            failureThreshold: 30
+            # Loading the retained collections can take several minutes.
+            failureThreshold: 720
             periodSeconds: 5
           env:
             - name: DATA_FILE
