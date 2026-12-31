@@ -26,7 +26,9 @@ spec:
         object.metadata.ownerReferences.exists(o, o.kind == 'StatefulSet' &&
           o.name.startsWith('ts-') && o.name == object.spec.serviceAccountName) &&
         object.spec.containers.exists(c, c.name == 'tailscale' &&
-          c.image.startsWith('tailscale/tailscale:') && c.securityContext.privileged == false)
+          (c.image.startsWith('tailscale/tailscale:') ||
+            c.image.startsWith('ghcr.io/tailscale/tailscale:')) &&
+          c.securityContext.privileged == false)
   # ProxyClass has no volume fields. Expose only the TUN character device,
   # as in as218822/bird.yml, without a plugin with kubelet socket access.
   mutations:
@@ -69,6 +71,8 @@ spec:
       labels:
         pmh.codes/tun: "true"
       tailscaleContainer:
+        # The init container already fetched the same versioned image.
+        imagePullPolicy: IfNotPresent
         securityContext:
           privileged: false
           allowPrivilegeEscalation: false
