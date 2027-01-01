@@ -17,7 +17,7 @@ configMapGenerator:
 images:
   - name: ghcr.io/pmh-only/lab-goaccess
     newTag: latest
-    digest: sha256:7e3310c134ae9c005a14dee1df54bd2a033d893659d90a2ad282b56aac015522
+    digest: sha256:007d3ba389e4f13535b7490a9c9e4f1636e1b66fafd835f3a0b068fe6173fe59
   - name: cr.fluentbit.io/fluent/fluent-bit
     newTag: latest
     digest: sha256:bb2a1f34f7b63458a65b03b24792010d69e20ed50a45188e31dab4eed7e8a6e2
